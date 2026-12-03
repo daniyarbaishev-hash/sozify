@@ -1,0 +1,116 @@
+/* Sözify card deck. Reads the cards from the file in <body data-src="...">.
+   Tap the card: next card (shuffle + flip). Back button: previous cards, all the way to the first.
+   ES5 on purpose, so it runs on old iPhones. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var DATA, UI, RUB = {}, ON = {}, seen = {}, order = [];
+  var hist = [], pos = -1, shown = false, busy = false;
+  var fl, deck, front, info, backBtn, KEY;
+
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(ON)); } catch (e) {} }
+  function pool() { var p = []; for (var i = 0; i < DATA.cards.length; i++) if (ON[DATA.cards[i].rubric]) p.push(i); return p; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function rebuild() { var p = pool(), rest = []; for (var i = 0; i < p.length; i++) if (!seen[p[i]]) rest.push(p[i]); order = shuffle(rest); }
+  function onCount() { var n = 0; for (var k in ON) if (ON[k]) n++; return n; }
+  function count() { var p = pool(), n = 0; for (var i = 0; i < p.length; i++) if (seen[p[i]]) n++; return n + ' / ' + p.length; }
+  function later(ms, fn) { setTimeout(fn, ms); }
+
+  function fit() {
+    var st = $('stage'), W = st.clientWidth, H = st.clientHeight - 64;
+    var ch = Math.min(H * 0.96, (W * 0.86) / 0.707), cw = ch * 0.707;
+    deck.style.width = cw + 'px'; deck.style.height = ch + 'px';
+    front.style.fontSize = Math.max(15, Math.min(24, cw * 0.072)) + 'px';
+  }
+
+  function chipsUI() {
+    var b = document.querySelectorAll('.chip');
+    for (var i = 0; i < b.length; i++) {
+      var on = !!ON[b[i].getAttribute('data-r')];
+      b[i].className = 'chip' + (on ? ' on' : ''); b[i].setAttribute('aria-pressed', on);
+    }
+  }
+  function buildChips() {
+    var h = '';
+    for (var i = 0; i < DATA.rubrics.length; i++) {
+      var r = DATA.rubrics[i];
+      h += '<button class="chip" data-r="' + r.id + '" style="--c:' + r.color + ';--cd:' + r.dark + '"><i></i><span></span></button>';
+    }
+    var el = $('chips'); el.innerHTML = h;
+    var spans = el.querySelectorAll('span');
+    for (var j = 0; j < spans.length; j++) spans[j].textContent = DATA.rubrics[j].name;
+    el.addEventListener('click', function (e) {
+      var b = e.target; while (b && b !== el && !b.getAttribute('data-r')) b = b.parentNode;
+      if (!b || b === el) return;
+      var k = b.getAttribute('data-r');
+      if (ON[k] && onCount() === 1) {
+        b.className = 'chip on no'; later(400, function () { b.className = 'chip on'; });
+        SOZ.toast(UI.pickOne); return;
+      }
+      ON[k] = !ON[k]; chipsUI(); store(); rebuild();
+      if (shown) info.textContent = count();
+    });
+  }
+
+  function setFront(i) {
+    var c = DATA.cards[i], r = RUB[c.rubric];
+    front.style.setProperty('--rc', r.color);
+    front.innerHTML = '<div class="art">' + SOZ.art(String(c.art || 3), r.color) + '</div><div class="q"></div><div class="tag"><i></i><span></span></div>';
+    var q = front.querySelector('.q'); q.textContent = c.q;
+    front.querySelector('.tag span').textContent = r.name;
+    var L = c.q.length; q.style.fontSize = (L > 50 ? 0.86 : L > 38 ? 0.93 : 1) + 'em';
+  }
+  function backUI() { backBtn.disabled = !(shown && pos > 0); }
+
+  function finish() { fl.className = 'fl shown'; shown = true; busy = false; info.textContent = count(); backUI(); }
+  function drawNew() {
+    if (!order.length) {
+      var p = pool(); for (var i = 0; i < p.length; i++) delete seen[p[i]];
+      rebuild(); SOZ.toast(UI.reshuffled);
+    }
+    var n = order.pop(); seen[n] = true; hist.push(n); pos = hist.length - 1; setFront(n);
+    fl.className = 'fl'; deck.className = 'deck mix';
+    later(950, function () { deck.className = 'deck'; fl.className = 'fl open'; later(1080, finish); });
+  }
+  function hide(cls, ms, then) {
+    fl.className = 'fl ' + cls; shown = false; backUI();
+    later(ms, function () { fl.style.visibility = 'hidden'; fl.className = 'fl'; later(30, function () { fl.style.visibility = ''; then(); }); });
+  }
+
+  function next() {
+    if (busy) return; busy = true;
+    var go = function () {
+      if (pos < hist.length - 1) { pos++; setFront(hist[pos]); fl.className = 'fl quick'; later(570, finish); }
+      else drawNew();
+    };
+    if (shown) hide('gone', 360, go); else go();
+  }
+  function prev() {
+    if (busy || !shown || pos <= 0) return; busy = true;
+    hide('goneR', 320, function () { pos--; setFront(hist[pos]); fl.className = 'fl inL'; later(400, finish); });
+  }
+
+  function start(data) {
+    DATA = data; UI = data.ui;
+    KEY = 'sozify-on-' + (document.body.getAttribute('data-src') || '');
+    for (var i = 0; i < data.rubrics.length; i++) { RUB[data.rubrics[i].id] = data.rubrics[i]; ON[data.rubrics[i].id] = true; }
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s) { var any = false; for (var k in RUB) if (s[k]) any = true; if (any) for (var k2 in RUB) ON[k2] = !!s[k2]; }
+    } catch (e) {}
+    buildChips(); chipsUI(); rebuild();
+    info.textContent = UI.tap;
+    backBtn.setAttribute('aria-label', UI.back);
+    $('stage').addEventListener('click', next);
+    backBtn.addEventListener('click', function (e) { e.stopPropagation(); prev(); });
+    window.addEventListener('resize', fit); fit(); backUI();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    fl = $('fl'); deck = $('deck'); front = $('front'); info = $('info'); backBtn = $('prev');
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', document.body.getAttribute('data-src'));
+    xhr.onload = function () { try { start(JSON.parse(xhr.responseText)); } catch (e) { info.textContent = 'Error: ' + e.message; } };
+    xhr.onerror = function () { info.textContent = 'No connection'; };
+    xhr.send();
+  });
+})();

@@ -73,7 +73,7 @@
     h += head + R.timer(st.ends);
     var showWord = me === ex || (myTeam !== exTeam);
     if (showWord) {
-      h += '<div class="wcard"><div class="w">' + e(card.w) + '</div><div class="tb">' + card.t.map(function (x) { return '<div>' + e(x) + '</div>'; }).join('') + '</div></div>';
+      h += '<div class="wcard"><div class="w">' + e(card.w) + '</div><div class="tb"><div class="tbl">' + e(T.tabooNo) + '</div>' + card.t.map(function (x) { return '<div>' + e(x) + '</div>'; }).join('') + '</div></div>';
     }
     var isOver = NET.now() > st.ends;
     if (isOver) h += '<div class="big-msg" style="font-size:22px;margin-top:14px">' + e(T.turnOver) + '</div>';

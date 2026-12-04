@@ -53,6 +53,12 @@
 
   function setFront(i) {
     var c = DATA.cards[i], r = RUB[c.rubric];
+    if (c.img) {
+      front.className = 'c front img';
+      front.innerHTML = '<img alt="">'; var im = front.querySelector('img');
+      im.src = c.img; im.alt = c.alt || ''; return;
+    }
+    front.className = 'c front';
     front.style.setProperty('--rc', r.color);
     front.innerHTML = '<div class="art">' + SOZ.art(String(c.art || 3), r.color) + '</div><div class="q"></div><div class="tag"><i></i><span></span></div>';
     var q = front.querySelector('.q'); q.textContent = c.q;
@@ -98,6 +104,7 @@
       if (s) { var any = false; for (var k in RUB) if (s[k]) any = true; if (any) for (var k2 in RUB) ON[k2] = !!s[k2]; }
     } catch (e) {}
     buildChips(); chipsUI(); rebuild();
+    if (data.rubrics.length < 2) $('chips').style.display = 'none';
     info.textContent = UI.tap;
     backBtn.setAttribute('aria-label', UI.back);
     $('stage').addEventListener('click', next);

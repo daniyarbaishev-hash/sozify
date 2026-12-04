@@ -37,6 +37,7 @@
     if (R.isHost()) {
       h += '<button class="btn" id="th-intro"' + (players.length < 5 ? ' disabled' : '') + '>' + e(T.start) + '</button>';
       if (players.length < 5) h += '<div class="sub" style="margin-top:8px">' + e(R.t('needPlayers', { n: 5 })) + '</div>';
+      h += R.botButton();
     } else h += '<div class="box"><p>' + e(T.waitHost) + '</p></div>';
     return h;
   }
@@ -151,7 +152,7 @@
           if (me === s.target) h += topicChoice();
         } else h += '<div class="big-msg" style="font-size:22px">' + e(g.data.correct ? T.guessRight : T.guessWrong) + '</div>';
       }
-      if (R.isHost() && (!s.isThief || evs('guess').some(function (x) { return x.player === s.target; }))) h += '<button class="btn" id="th-next">' + e(T.next) + ' →</button>';
+      if (R.isHost()) h += '<button class="btn' + (s.isThief && !evs('guess').some(function (x) { return x.player === s.target; }) ? ' alt' : '') + '" id="th-next">' + e(T.next) + ' →</button>';
     }
     if (s.phase !== 'checked') h += guessUI();
     return h;
@@ -176,6 +177,7 @@
   }
   function nextRound() {
     var s = copy(st());
+    if ((s.caught || []).length >= s.nThieves) return finish('team');
     if (s.round >= s.rounds) {
       var c = (s.caught || []).length;
       return finish(c >= s.nThieves ? 'team' : c === 0 ? 'thieves' : 'draw');

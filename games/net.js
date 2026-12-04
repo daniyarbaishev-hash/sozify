@@ -23,7 +23,7 @@
   NET.load = function (code) {
     return Promise.all([
       sb.from('rooms').select('*').eq('code', code).maybeSingle(),
-      sb.from('players').select('id,name,team,role,active,waiting,last_seen,joined_at').eq('room', code).order('joined_at'),
+      sb.from('players').select('id,name,team,role,active,waiting,last_seen,joined_at,bot').eq('room', code).order('joined_at'),
       sb.from('events').select('*').eq('room', code).order('id')
     ]).then(function (r) {
       for (var i = 0; i < 3; i++) if (r[i].error) throw r[i].error;

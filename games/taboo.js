@@ -48,6 +48,7 @@
     if (R.isHost()) {
       h += '<button class="btn" id="tb-start"' + (act.length < need ? ' disabled' : '') + '>' + e(T.start) + '</button>';
       if (act.length < need) h += '<div class="sub" style="margin-top:8px">' + e(R.t('needPlayers', { n: need })) + '</div>';
+      h += R.botButton();
     } else h += '<div class="box"><p>' + e(T.waitHost) + '</p></div>';
     return h;
   }

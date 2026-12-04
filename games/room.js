@@ -18,7 +18,7 @@
     for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i];
     return null;
   };
-  R.online = function (p) { return p.active && (NET.now() - new Date(p.last_seen).getTime()) < 25000; };
+  R.online = function (p) { return p.active && (p.bot || (NET.now() - new Date(p.last_seen).getTime()) < 25000); };
   R.isHost = function () { return R.data && R.me && R.data.room.host === R.me.player; };
   R.call = function (fn, args) {
     args = args || {}; args.p_player = R.me.player; args.p_token = R.me.token;
@@ -142,7 +142,12 @@
     });
     return h + '</div>';
   };
+  // test helper: host can fill the room with silent bots
+  R.botButton = function () {
+    return R.isHost() ? '<button class="btn alt" id="add-bot" style="height:44px;font-size:15px">+ Бот · Bot</button>' : '';
+  };
   document.addEventListener('click', function (e) {
+    if (e.target.id === 'add-bot') { e.target.disabled = true; R.call('add_bot').then(refresh).catch(refresh); return; }
     var k = e.target.getAttribute && e.target.getAttribute('data-kick');
     if (k) { e.target.disabled = true; R.call('kick', { p_target: k }).then(refresh).catch(refresh); }
   });

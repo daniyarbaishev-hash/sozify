@@ -84,9 +84,10 @@
     var personal = sec.thief ? L(c.thief) : L(c.innocent).replace('{x}', L((sec.clue === 'pen' ? THIEF.pens : THIEF.foods)[sec.version]));
     return '<div class="box" style="border-color:#7B4FE0"><h3 style="color:#7B4FE0">' + e(T.secretClue) + '</h3><p>' + e(L(c.public)) + '</p><div class="hint">' + e(personal) + '</div></div>';
   }
-  function questionBox(r) {
-    var q = THIEF.questions[st().qs[(r - 1) % st().qs.length]], t = L(q);
-    return '<div class="box"><h3>' + e(R.T.question) + '</h3><p>' + e(t[0]) + '</p><div class="hint">' + e(R.T.answerLike) + ' ' + e(t[1]) + '</div></div>';
+  function questionBox() {
+    var s = st(), q = THIEF.questions[s.qs[(s.qPos || 0) % s.qs.length]], t = L(q);
+    return '<div class="box"><h3>' + e(R.T.question) + '</h3><p>' + e(t[0]) + '</p><div class="hint">' + e(R.T.answerLike) + ' ' + e(t[1]) + '</div>' +
+      (R.isHost() ? '<button class="btn alt" id="th-newq" style="height:40px;font-size:14px;margin-top:12px">↻ ' + e(R.T.newQuestion) + '</button>' : '') + '</div>';
   }
 
   // last vote of each voter in this round
@@ -138,8 +139,7 @@
     if (R._peek) h += cardHtml(sec, true);
     var tgt = s.target && R.player(s.target);
     if (s.phase === 'clue') {
-      h += R.timer(s.ends) + clueBox(s.round) + questionBox(s.round) +
-        '<div class="box"><div class="phr">' + T.phrases.map(e).join('<br>') + '</div></div>';
+      h += R.timer(s.ends) + clueBox(s.round) + questionBox();
       h += overNote(s); if (R.isHost()) h += '<button class="btn' + over(s) + '" id="th-skip">' + e(T.vote) + ' →</button>';
     } else if (s.phase === 'vote') {
       var votes = tally('vote', s.round), counts = {}, names = {};
@@ -205,7 +205,7 @@
       var c = (s.caught || []).length;
       return finish(c >= s.nThieves ? 'team' : c === 0 ? 'thieves' : 'draw');
     }
-    s.round++; s.phase = 'clue'; s.ends = NET.now() + (set().discuss || 120) * 1000; delete s.target; delete s.isThief;
+    s.round++; s.qPos = (s.qPos || 0) + 1; s.phase = 'clue'; s.ends = NET.now() + (set().discuss || 120) * 1000; delete s.target; delete s.isThief;
     R.setState('play', s);
   }
   function afterVote() {
@@ -262,6 +262,7 @@
       on('th-round', function () { var s = copy(st()); s.round = 1; s.phase = 'clue'; s.ends = NET.now() + (set().discuss || 120) * 1000; R.setState('play', s); });
       on('th-next', nextRound);
       on('th-skip', advance);
+      on('th-newq', function () { var s = copy(st()); s.qPos = (s.qPos || 0) + 1; R.setState('play', s); });
       on('th-ready', function () { R.event('ready', { g: st().g }); });
       var mc = document.getElementById('th-mycard');
       if (mc) mc.onclick = function () {

@@ -1,7 +1,7 @@
 /* All game texts in three languages. Kyrgyz texts should be checked by a native speaker from the club. */
 window.TXT = {
   ky: {
-    myCard: 'Менин карточкам', readyCount: 'Даяр: {n} / {m}', startAnyway: 'Күтпөй баштоо', timeUp: 'Убакыт бүттү. Даяр болгондо улантабыз',
+    newQuestion: 'Суроону алмаштыруу', myCard: 'Менин карточкам', readyCount: 'Даяр: {n} / {m}', startAnyway: 'Күтпөй баштоо', timeUp: 'Убакыт бүттү. Даяр болгондо улантабыз',
     langName: 'Кыргызча',
     hubTitle: 'Оюндар', hubSub: 'Оюнду жана тилди тандаңыз',
     taboo: 'Табу', tabooSub: 'Сөздү тыюу салынган сөздөрсүз түшүндүр',
@@ -40,7 +40,7 @@ window.TXT = {
     phrases: ['Саат 19:00дө кайда элең?', 'Менимче, ___ ууру, анткени ___.', 'Бул чындык эмес!', 'Жооп бергим келбейт.', 'Ойлонуп көрөйүн…']
   },
   ru: {
-    myCard: 'Моя карточка', readyCount: 'Готовы: {n} из {m}', startAnyway: 'Начать, не дожидаясь', timeUp: 'Время вышло. Продолжим, когда будете готовы',
+    newQuestion: 'Сменить вопрос', myCard: 'Моя карточка', readyCount: 'Готовы: {n} из {m}', startAnyway: 'Начать, не дожидаясь', timeUp: 'Время вышло. Продолжим, когда будете готовы',
     langName: 'Русский',
     hubTitle: 'Игры', hubSub: 'Выберите игру и язык',
     taboo: 'Табу', tabooSub: 'Объясни слово, не называя запретных',
@@ -77,7 +77,7 @@ window.TXT = {
     phrases: ['Где ты был в 19:00?', 'Я думаю, ___ вор, потому что ___.', 'Это неправда!', 'Я не хочу отвечать.', 'Дай подумать…']
   },
   en: {
-    myCard: 'My card', readyCount: 'Ready: {n} / {m}', startAnyway: 'Start anyway', timeUp: 'Time’s up. Continue when you’re ready',
+    newQuestion: 'Change question', myCard: 'My card', readyCount: 'Ready: {n} / {m}', startAnyway: 'Start anyway', timeUp: 'Time’s up. Continue when you’re ready',
     langName: 'English',
     hubTitle: 'Games', hubSub: 'Choose a game and a language',
     taboo: 'Taboo', tabooSub: 'Explain the word without the taboo words',

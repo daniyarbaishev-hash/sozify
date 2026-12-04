@@ -10,6 +10,7 @@
       { key: 'teams', label: 'teams', vals: [2, 3, 4], def: 2, fmt: function (v) { return v; } },
       { key: 'time', label: 'time', vals: [60, 120, 180], def: 60, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } }
     ],
+    contact: [],
     thief: [
       { key: 'discuss', label: 'discuss', vals: [60, 120, 180, 300], def: 120, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } },
       { key: 'vote', label: 'vote', vals: [30, 60], def: 60, fmt: function (v, T) { return v < 60 ? v + ' ' + T.sec : '1 ' + T.min; } },
@@ -23,6 +24,7 @@
     $('t-title').textContent = T.hubTitle; $('t-sub').textContent = T.hubSub;
     $('t-taboo').textContent = T.taboo; $('t-taboo-sub').textContent = T.tabooSub;
     $('t-thief').textContent = T.thief; $('t-thief-sub').textContent = T.thiefSub;
+    $('t-contact').textContent = T.contact; $('t-contact-sub').textContent = T.contactSub;
     $('t-name').textContent = T.yourName; $('create').textContent = T.create;
     $('t-orjoin').textContent = T.orJoin; $('joinBtn').textContent = T.join;
     var b = document.querySelectorAll('#langs button');

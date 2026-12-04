@@ -196,3 +196,34 @@ window.THIEF = {
     { ky: ['Ага чейин сен эмне кылышың керек?', 'Ага чейин мен ___ керек.'], ru: ['Что тебе нужно сделать до этого события?', 'До этого мне нужно ___.'], en: ['What do you need to do before it happens?', 'Before that I need to ___.'] }
   ]
 };
+
+/* «Есть контакт» (Contact) */
+(function () {
+  var add = {
+    ky: {
+      contact: 'Контакт бар', contactSub: 'Сөздү биринчи тамгалары боюнча тап · англисче сөздөр',
+      ctRules: ['Бир оюнчу сөз ойлоп, биринчи тамгасын ачат.', 'Калгандары ушул тамгалардан башталган сөз ойлоп, түшүндүрөт. Ким түшүнсө: «Контакт бар!», 5ке чейин санап, сөздү бирге айтышат.', 'Сөздөр дал келсе, кийинки тамга ачылат.', 'Жашырылган сөздү тапканда раунд бүтөт.'],
+      ctThink: 'Сөз ойлоо', ctShuffle: 'Аралаштыруу', ctConfirm: 'Ушул сөз', ctGuessed: 'Табышты!', ctNewRound: 'Жаңы раунд',
+      ctLetters: '{n} тамга', ctPicking: '{name} сөз тандап жатат…', ctTapNext: 'Кийинки тамганы басыңыз: ал баарына ачылат',
+      ctHint: 'Ушул тамгалардан башталган сөз ойлоп, түшүндүрүңүз. Бирөө түшүнсө: «Контакт бар!»',
+      ctWordWas: 'Жашырылган сөз', ctLeader: 'Сөз ойлогон', ctLeft: '{name} байланышта жок', ctMeaning: 'Мааниси', ctExample: 'Мисал', ctRulesTitle: 'Эрежелер'
+    },
+    ru: {
+      contact: 'Есть контакт', contactSub: 'Угадай слово по первым буквам · слова на английском',
+      ctRules: ['Один игрок загадывает слово и открывает первую букву.', 'Остальные придумывают слово на эти буквы и объясняют его. Кто понял: «Есть контакт!», считают до 5 и говорят слово вместе.', 'Если слова совпали, открывается следующая буква.', 'Раунд заканчивается, когда загаданное слово угадали.'],
+      ctThink: 'Загадать слово', ctShuffle: 'Перемешать', ctConfirm: 'Подтвердить', ctGuessed: 'Угадали!', ctNewRound: 'Новый раунд',
+      ctLetters: 'Букв: {n}', ctPicking: '{name} выбирает слово…', ctTapNext: 'Нажмите на следующую букву: она откроется у всех',
+      ctHint: 'Придумайте слово на эти буквы и объясните его. Кто понял: «Есть контакт!»',
+      ctWordWas: 'Загаданное слово', ctLeader: 'Загадывает', ctLeft: '{name} не в сети', ctMeaning: 'Значение', ctExample: 'Пример', ctRulesTitle: 'Правила'
+    },
+    en: {
+      contact: 'Contact', contactSub: 'Guess the word by its first letters · English words',
+      ctRules: ['One player thinks of a word and opens the first letter.', 'Others think of a word with these letters and explain it. Whoever gets it says “Contact!”, you count to 5 and say the word together.', 'If the words match, the next letter opens.', 'The round ends when someone guesses the secret word.'],
+      ctThink: 'Think of a word', ctShuffle: 'Shuffle', ctConfirm: 'Confirm', ctGuessed: 'Guessed!', ctNewRound: 'New round',
+      ctLetters: '{n} letters', ctPicking: '{name} is choosing a word…', ctTapNext: 'Tap the next letter to open it for everyone',
+      ctHint: 'Think of a word with these letters and explain it. If someone gets it: “Contact!”',
+      ctWordWas: 'The word was', ctLeader: 'Word by', ctLeft: '{name} is offline', ctMeaning: 'Meaning', ctExample: 'Example', ctRulesTitle: 'Rules'
+    }
+  };
+  for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
+})();

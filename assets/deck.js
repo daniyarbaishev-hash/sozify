@@ -20,6 +20,7 @@
     var st = $('stage'), W = st.clientWidth, H = st.clientHeight - 64;
     var ch = Math.min(H * 0.96, (W * 0.86) / 0.707), cw = ch * 0.707;
     deck.style.width = cw + 'px'; deck.style.height = ch + 'px';
+    var foot = st.querySelector('.foot'); if (foot) foot.style.width = cw + 'px'; // buttons on the left, right corner stays free
     front.style.fontSize = Math.max(15, Math.min(24, cw * 0.072)) + 'px';
   }
 

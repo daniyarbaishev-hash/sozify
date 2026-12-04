@@ -62,3 +62,25 @@
 .vote.mine{border-color:#7B4FE0}.vote[disabled]{opacity:.4}
 .big-msg{font-size:28px;font-weight:700;text-align:center;margin:26px 0 8px;line-height:1.2}
 .phr{font-size:14px;color:var(--mut);line-height:1.6}
+
+/* contact («Есть контакт»): white card, letter cells */
+.ct-card{position:relative;background:#fff;color:#15213A;border-radius:20px;padding:44px 14px 16px;margin-top:14px;box-shadow:0 6px 20px rgba(10,20,40,.14);text-align:center}
+.ct-card.mix{-webkit-animation:ctmix .35s ease-out;animation:ctmix .35s ease-out}
+@-webkit-keyframes ctmix{0%{opacity:.2;-webkit-transform:scale(.96)}100%{opacity:1;-webkit-transform:none}}
+@keyframes ctmix{0%{opacity:.2;transform:scale(.96)}100%{opacity:1;transform:none}}
+.ct-q{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1.5px solid #D5D8DE;background:#fff;color:#2E6BE6;font:700 17px Onest,sans-serif;cursor:pointer}
+.ct-tiles{display:-webkit-box;display:flex;-webkit-box-pack:center;justify-content:center;margin:0 -2px}
+.ct-tiles .t{-webkit-box-flex:1;flex:1 1 0;max-width:46px;height:1.75em;margin:0 2px;border-radius:9px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;font-weight:700;line-height:1}
+.ct-tiles .t-on{background:#2E6BE6;color:#fff;box-shadow:0 2px 6px rgba(46,107,230,.35)}
+.ct-tiles .t-off{background:#EEF0F3;color:#B9BEC8}
+.ct-tiles .t-empty{background:#EEF0F3}
+.ct-tiles .t-next{cursor:pointer;box-shadow:inset 0 0 0 2px #2E6BE6;-webkit-animation:ctnx 1.4s ease-in-out infinite;animation:ctnx 1.4s ease-in-out infinite}
+@-webkit-keyframes ctnx{50%{box-shadow:inset 0 0 0 2px rgba(46,107,230,.25)}}
+@keyframes ctnx{50%{box-shadow:inset 0 0 0 2px rgba(46,107,230,.25)}}
+.ct-count{font-size:14px;color:#7D8494;margin-top:14px}
+.ct-rules{padding-left:20px;font-size:15px;line-height:1.45}.ct-rules li+li{margin-top:6px}
+.ct-mean{position:relative;background:#fff;color:#15213A;border-radius:20px;padding:22px 20px 20px;width:88%;max-width:400px;--line:#D5D8DE;--ink:#15213A;--mut:#7D8494;--soft:#F2F1EE}
+.ct-w{font-size:28px;font-weight:700;text-align:center;margin:4px 0 12px}
+.ct-x{position:absolute;top:8px;right:10px;width:36px;height:36px;border:0;background:transparent;color:#7D8494;font-size:26px;cursor:pointer}
+.ct-lbl{font-size:12px;color:#7D8494;margin:16px 0 4px}
+.ct-m{font-size:19px;line-height:1.35}.ct-ex{font-size:16px;line-height:1.4;color:#3B4458;font-style:italic}

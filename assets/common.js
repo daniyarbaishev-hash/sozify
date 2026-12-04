@@ -64,8 +64,26 @@
     }
   }
 
+
+  /* Real Talk logo: two speech bubbles in the Sözify colours (orange in front, pink behind). */
+  var RT_ICON = '<svg class="rtb" viewBox="0 0 72 60" aria-hidden="true">' +
+    '<path d="M34 6h24a11 11 0 0 1 11 11v13a11 11 0 0 1-11 11h-1v9l-10-9H34a11 11 0 0 1-11-11V17A11 11 0 0 1 34 6z" fill="#E8306F"/>' +
+    '<path d="M13 14h26a11 11 0 0 1 11 11v14a11 11 0 0 1-11 11H24l-11 9v-9a11 11 0 0 1-10-11V25a11 11 0 0 1 10-11z" fill="#FF8A3D" stroke="var(--rtbg,#fff)" stroke-width="3"/>' +
+    '<circle cx="16" cy="32" r="3.4" fill="#fff"/><circle cx="26.5" cy="32" r="3.4" fill="#fff"/><circle cx="37" cy="32" r="3.4" fill="#fff"/></svg>';
+  SOZ.rtIcon = function () { return RT_ICON; };
+  function fillRealTalk() {
+    var els = document.querySelectorAll('[data-rt]');
+    for (var i = 0; i < els.length; i++) {
+      var k = els[i].getAttribute('data-rt');
+      if (k === 'icon') { els[i].outerHTML = RT_ICON; continue; }
+      els[i].innerHTML = k === 'stack'
+        ? '<div class="rt rt-stack">' + RT_ICON + '<b>Real Talk</b><div class="rt-by">' + wordmark('#FF8A3D', '#E8306F') + '</div></div>'
+        : '<div class="rt" aria-label="Real Talk">' + RT_ICON + '<b>Real Talk</b></div>';
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
-    fillWordmarks(); fillArts();
+    fillWordmarks(); fillRealTalk(); fillArts();
     var b = document.querySelectorAll('[data-qr]');
     for (var i = 0; i < b.length; i++) b[i].addEventListener('click', function (e) {
       e.stopPropagation(); openQr(this.getAttribute('data-qr'), this.getAttribute('data-qr-url'));

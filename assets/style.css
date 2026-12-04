@@ -125,3 +125,33 @@ button{font:inherit;color:inherit}
 :root[data-theme=dark] .toast{background:#EEF0F4;color:#15213A}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .toast{background:#EEF0F4;color:#15213A}}
 .toast.on{opacity:1;-webkit-transform:translate(-50%,0);transform:translate(-50%,0)}
+
+/* ---------- Real Talk (English phrases) ---------- */
+.rt{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;color:inherit}
+.rt .rtb{height:1.5em;width:auto;margin-right:.4em;display:block}
+.rt b{font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.bar .rt{font-size:19px;--rtbg:var(--bg)}
+.rt-stack{-webkit-box-orient:vertical;flex-direction:column;font-size:27px;--rtbg:#fff}
+.rt-stack .rtb{height:2.7em;margin:0 0 .3em}
+.rt-by{margin-top:.7em;width:2.6em;opacity:.5}.rt-by .wm{width:100%;height:auto;display:block}
+.sec .rtb{width:70px;height:auto;margin-bottom:auto;--rtbg:var(--tile)}
+.sec .sub{font-size:13px;color:var(--mut);margin-top:3px}
+
+.front.ph{padding:8% 8% 7%;color:#15213A;-webkit-box-align:stretch;align-items:stretch}
+.ph-top{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;font-size:12px;color:var(--rc)}
+.ph-top i{width:8px;height:8px;border-radius:50%;background:var(--rc);margin-right:.45em}
+.ph-q{-webkit-box-flex:1;flex:1 1 auto;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;
+ text-align:center;font-weight:700;font-size:1.5em;line-height:1.2;letter-spacing:-.01em;min-height:0;-webkit-transition:font-size .25s;transition:font-size .25s}
+.ph-hint{text-align:center;font-size:12px;color:#9AA0AD;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center}
+.ph-hint i{display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;border:1.5px solid #D5D8DE;margin-right:.45em;font-style:normal;color:var(--rc)}
+.ph-mean{display:none}
+.ph.open .ph-q{-webkit-box-flex:0;flex:0 0 auto;font-size:1.22em;padding:9% 0 6%}
+.ph.open .ph-hint{display:none}
+.ph.open .ph-mean{display:block;-webkit-animation:up .3s ease-out;animation:up .3s ease-out;margin-top:auto}
+@-webkit-keyframes up{0%{opacity:0;-webkit-transform:translateY(12px)}100%{opacity:1;-webkit-transform:none}}
+@keyframes up{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+.ph-ru{font-size:.92em;font-weight:700;line-height:1.25;text-align:center;color:var(--rc)}
+.ph-note{font-size:.66em;line-height:1.4;color:#5E6575;text-align:center;margin:.7em 0 .9em}
+.ph-ex{border-top:1.5px solid #E6E8EC;padding-top:.8em;font-size:.66em;line-height:1.35;text-align:center}
+.ph-ex b{display:block;font-weight:700}
+.ph-ex span{display:block;color:#7D8494;margin-top:.2em}

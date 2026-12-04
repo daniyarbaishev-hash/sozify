@@ -1,10 +1,11 @@
 /* Sözify card deck. Reads the cards from the file in <body data-src="...">.
    Tap the card: next card (shuffle + flip). Back button: previous cards, all the way to the first.
+   Phrase cards ("en" in the data): first tap opens the Russian meaning, next tap goes on.
    ES5 on purpose, so it runs on old iPhones. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var DATA, UI, RUB = {}, ON = {}, seen = {}, order = [];
-  var hist = [], pos = -1, shown = false, busy = false;
+  var hist = [], pos = -1, shown = false, busy = false, opened = false;
   var fl, deck, front, info, backBtn, KEY;
 
   function store() { try { localStorage.setItem(KEY, JSON.stringify(ON)); } catch (e) {} }
@@ -53,6 +54,20 @@
 
   function setFront(i) {
     var c = DATA.cards[i], r = RUB[c.rubric];
+    opened = false;
+    if (c.en) {
+      front.className = 'c front ph';
+      front.style.setProperty('--rc', r.color);
+      front.innerHTML = '<div class="ph-top"><i></i><span></span></div><div class="ph-q"></div>' +
+        '<div class="ph-hint"><i>?</i><span></span></div>' +
+        '<div class="ph-mean"><div class="ph-ru"></div><div class="ph-note"></div><div class="ph-ex"><b></b><span></span></div></div>';
+      var t = function (sel, txt) { front.querySelector(sel).textContent = txt || ''; };
+      t('.ph-top span', r.name); t('.ph-q', c.en); t('.ph-hint span', UI.meaning);
+      t('.ph-ru', c.ru); t('.ph-note', c.note); t('.ph-ex b', c.ex); t('.ph-ex span', c.exRu);
+      if (!c.ex) front.querySelector('.ph-ex').style.display = 'none';
+      var n = c.en.length; front.querySelector('.ph-q').style.fontSize = (n > 26 ? 1.25 : n > 18 ? 1.38 : 1.5) + 'em';
+      return;
+    }
     if (c.img) {
       front.className = 'c front img';
       front.innerHTML = '<img alt="">'; var im = front.querySelector('img');
@@ -83,7 +98,12 @@
   }
 
   function next() {
-    if (busy) return; busy = true;
+    if (busy) return;
+    if (shown && !opened && DATA.cards[hist[pos]].en) {
+      opened = true; front.className = 'c front ph open';
+      front.querySelector('.ph-q').style.fontSize = ''; return;
+    }
+    busy = true;
     var go = function () {
       if (pos < hist.length - 1) { pos++; setFront(hist[pos]); fl.className = 'fl quick'; later(570, finish); }
       else drawNew();

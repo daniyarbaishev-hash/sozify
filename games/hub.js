@@ -12,6 +12,7 @@
     ],
     contact: [],
     thief: [
+      { key: 'place', label: 'place', vals: ['office', 'plane', 'toi'], def: 'office', fmt: function (v, T) { return T['place_' + v]; } },
       { key: 'discuss', label: 'discuss', vals: [60, 120, 180, 300], def: 120, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } },
       { key: 'vote', label: 'vote', vals: [30, 60], def: 60, fmt: function (v, T) { return v < 60 ? v + ' ' + T.sec : '1 ' + T.min; } },
       { key: 'rounds', label: 'rounds', vals: [3, 4, 5], def: 3, fmt: function (v) { return v; } }
@@ -60,7 +61,7 @@
   });
   $('opts').addEventListener('click', function (e) {
     var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (!k) return;
-    settings[k] = +e.target.getAttribute('data-v'); opts();
+    var v = e.target.getAttribute('data-v'); settings[k] = isNaN(+v) ? v : +v; opts();
   });
 
   $('name').value = NET.name();

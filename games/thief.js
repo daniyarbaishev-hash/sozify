@@ -4,7 +4,20 @@
   var secretCache = {};
 
   function L(o) { return o[R.lang] || o.en; }
-  function role(id) { for (var i = 0; i < THIEF.roles.length; i++) if (THIEF.roles[i].id === id) return THIEF.roles[i]; return null; }
+  // the place the host picked (office, plane, toi); the office is the default for old rooms
+  function placeId() { var p = (R.data.room.settings || {}).place; return THIEF.places[p] ? p : 'office'; }
+  function P() { return THIEF.places[placeId()]; }
+  // texts: the common ones plus the ones this place changes
+  var ptCache = {};
+  function PT() {
+    var k = placeId() + ':' + R.lang; if (ptCache[k] && ptCache[k]._base === R.T) return ptCache[k];
+    var o = {}, x = P().txt[R.lang] || P().txt.en || {}, i;
+    for (i in R.T) o[i] = R.T[i];
+    for (i in x) o[i] = x[i];
+    o._base = R.T; ptCache[k] = o; return o;
+  }
+  function pt(key, vars) { var t = PT()[key] || ''; for (var v in vars) t = t.split('{' + v + '}').join(vars[v]); return t; }
+  function role(id) { var rs = P().roles; for (var i = 0; i < rs.length; i++) if (rs[i].id === id) return rs[i]; return null; }
   function roleName(id) { var r = role(id); return r ? L(r)[0] : '—'; }
   function habit(id) { var r = role(id); return r ? L(r)[1] : ''; }
   function clueOf(id) { var r = role(id); return r ? L(r)[2] : ''; }
@@ -24,11 +37,11 @@
 
   // ---------- lobby ----------
   function lobby() {
-    var T = R.T, players = act(), me = R.player(R.me.player), taken = {};
+    var T = PT(), players = act(), me = R.player(R.me.player), taken = {};
     players.forEach(function (p) { if (p.role) taken[p.role] = p.id; });
-    var h = '<div class="ttl">' + e(T.thief) + '</div><div class="sub">' + e(T.story) + '</div>' +
+    var h = '<div class="ttl">' + e(T.thief) + ' · ' + e(T['place_' + placeId()]) + '</div><div class="sub">' + e(T.story) + '</div>' +
       '<div class="lbl">' + e(T.pickRole) + '</div><div class="roles">';
-    THIEF.roles.forEach(function (r) {
+    P().roles.forEach(function (r) {
       var who = taken[r.id], mine = who === R.me.player;
       h += '<button class="role' + (mine ? ' mine' : who ? ' taken' : '') + '" data-role="' + r.id + '"' + (who && !mine ? ' disabled' : '') + '>' +
         e(L(r)[0]) + '<small>' + (who ? e((R.player(who) || {}).name) : '') + '</small></button>';
@@ -45,7 +58,7 @@
 
   // ---------- intro: everyone tells about themselves and their habit ----------
   function intro() {
-    var T = R.T, me = R.player(R.me.player);
+    var T = PT(), me = R.player(R.me.player);
     var h = '<div class="ttl">' + e(T.introTitle) + '</div><div class="sub">' + e(T.introHint) + '</div>';
     if (me && me.role) h += '<div class="box"><h3>' + e(T.yourRole) + '</h3><p><b>' + e(roleName(me.role)) + '</b></p><div class="hint">' + e(T.habit) + ': ' + e(habit(me.role)) + '</div></div>';
     h += '<div class="plist">';
@@ -70,21 +83,21 @@
 
   // ---------- secret card ----------
   function cardHtml(sec, open) {
-    var T = R.T;
+    var T = PT();
     if (!sec) return '<div class="secret"><p>' + e(T.loading) + '</p></div>';
     if (!open) return '<div class="secret" id="th-card"><div class="big">' + e(T.cardTitle) + '</div><p>' + e(T.tapToSee) + '</p></div>';
     if (sec.thief) return '<div class="secret" id="th-card"><div class="big">' + e(T.thiefRole) + '</div><p>' + e(T.thiefText) + '</p></div>';
-    return '<div class="secret" id="th-card"><div class="big">' + e(T.innocent) + '</div><p>' + e(T.innocentText) + ' <b>' + e(L(THIEF.topics[sec.version])) + '</b></p></div>';
+    return '<div class="secret" id="th-card"><div class="big">' + e(T.innocent) + '</div><p>' + e(T.innocentText) + ' <b>' + e(L(P().topics[sec.version])) + '</b></p></div>';
   }
 
   function clueBox(r) {
     var key = st().plan[r - 1];
-    return '<div class="box"><h3>' + e(R.T.clue) + '</h3><p>' + e(clueOf(key)) + '</p></div>';
+    return '<div class="box"><h3>' + e(PT().clue) + '</h3><p>' + e(clueOf(key)) + '</p></div>';
   }
   function questionBox() {
-    var s = st(), q = THIEF.questions[s.qs[(s.qPos || 0) % s.qs.length]], t = L(q);
-    return '<div class="box"><h3>' + e(R.T.question) + '</h3><p>' + e(t[0]) + '</p><div class="hint">' + e(R.T.answerLike) + ' ' + e(t[1]) + '</div>' +
-      (R.isHost() ? '<button class="btn alt" id="th-newq" style="height:40px;font-size:14px;margin-top:12px">↻ ' + e(R.T.newQuestion) + '</button>' : '') + '</div>';
+    var s = st(), q = P().questions[s.qs[(s.qPos || 0) % s.qs.length]], t = L(q);
+    return '<div class="box"><h3>' + e(PT().question) + '</h3><p>' + e(t[0]) + '</p><div class="hint">' + e(PT().answerLike) + ' ' + e(t[1]) + '</div>' +
+      (R.isHost() ? '<button class="btn alt" id="th-newq" style="height:40px;font-size:14px;margin-top:12px">↻ ' + e(PT().newQuestion) + '</button>' : '') + '</div>';
   }
 
   // last vote of each voter in this round
@@ -97,9 +110,9 @@
   function targets() { var s = st(); return act().filter(function (p) { return !inList(s.caught, p.id) && !inList(s.cleared, p.id); }); }
 
   function topicChoice(id) {
-    var sec = secret(), h = '<div class="box"' + (id ? ' id="' + id + '"' : '') + '><h3>' + e(R.T.pickTopic) + '</h3>';
+    var sec = secret(), h = '<div class="box"' + (id ? ' id="' + id + '"' : '') + '><h3>' + e(PT().pickTopic) + '</h3>';
     ((sec && sec.options) || []).forEach(function (v) {
-      h += '<button class="vote" data-guess="' + v + '"><span class="nm">' + e(L(THIEF.topics[v])) + '</span></button>';
+      h += '<button class="vote" data-guess="' + v + '"><span class="nm">' + e(L(P().topics[v])) + '</span></button>';
     });
     return h + '</div>';
   }
@@ -107,7 +120,7 @@
   function choiceDone() { try { return !!sessionStorage.getItem('soz-ch-' + R.code + '-' + st().g + '-' + st().round); } catch (x) { return !!R['_ch' + st().g + st().round]; } }
   function setChoiceDone() { try { sessionStorage.setItem('soz-ch-' + R.code + '-' + st().g + '-' + st().round, 1); } catch (x) { R['_ch' + st().g + st().round] = 1; } }
   function choiceModal() {
-    var s = st(), sec = secret(), me = R.me.player, T = R.T;
+    var s = st(), sec = secret(), me = R.me.player, T = PT();
     if (s.phase !== 'clue' || s.round < 2 || !sec || choiceDone() || inList(s.caught, me)) return '';
     if (evs('guess').some(function (x) { return x.player === me; })) return '';
     var h = '<div class="ov on" style="z-index:15"><div class="qbox" style="width:min(340px,92vw);text-align:left;max-height:86vh;overflow:auto">' +
@@ -123,7 +136,7 @@
     return h + '<button class="btn alt" id="th-notsure" style="color:#15213A;border-color:#D5D8DE">' + e(T.notSure) + '</button></div></div>';
   }
   function over(s) { return s.ends && NET.now() > s.ends ? '' : ' alt'; }
-  function overNote(s) { return s.ends && NET.now() > s.ends ? '<div class="sub" style="text-align:center;margin-top:10px">' + e(R.T.timeUp) + '</div>' : ''; }
+  function overNote(s) { return s.ends && NET.now() > s.ends ? '<div class="sub" style="text-align:center;margin-top:10px">' + e(PT().timeUp) + '</div>' : ''; }
   // host moves to the next step only by pressing the button
   function advance() {
     var s = st();
@@ -134,7 +147,7 @@
   }
 
   function play() {
-    var T = R.T, s = st(), me = R.me.player, h = '';
+    var T = PT(), s = st(), me = R.me.player, h = '';
     if (s.phase === 'intro') return intro();
     var sec = secret();
     if (s.phase === 'card') {
@@ -188,20 +201,20 @@
     h += choiceModal();
     if (s.notice && s.notice.r === s.round) {
       var np = R.player(s.notice.player);
-      h = '<div class="box" style="border-color:#E23B3F"><p><b>' + e(R.t(s.notice.correct ? 'thiefHit' : 'thiefMissed', { name: np ? np.name : '' })) + '</b></p></div>' + h;
+      h = '<div class="box" style="border-color:#E23B3F"><p><b>' + e(pt(s.notice.correct ? 'thiefHit' : 'thiefMissed', { name: np ? np.name : '' })) + '</b></p></div>' + h;
     }
     return h;
   }
 
   function end() {
-    var T = R.T, s = st(), rev = evs('reveal')[0], h = '';
+    var T = PT(), s = st(), rev = evs('reveal')[0], h = '';
     var msg = s.result === 'team' ? T.teamWins : s.result === 'thieves' ? T.thievesWin : T.draw;
     h += '<div class="big-msg" style="color:' + (s.result === 'team' ? '#1FA06A' : s.result === 'thieves' ? '#E23B3F' : 'inherit') + '">' + e(msg) + '</div>';
-    if (s.notice) { var np = R.player(s.notice.player); h += '<div class="sub" style="text-align:center">' + e(R.t(s.notice.correct ? 'thiefHit' : 'thiefMissed', { name: np ? np.name : '' })) + '</div>'; }
+    if (s.notice) { var np = R.player(s.notice.player); h += '<div class="sub" style="text-align:center">' + e(pt(s.notice.correct ? 'thiefHit' : 'thiefMissed', { name: np ? np.name : '' })) + '</div>'; }
     if (rev) {
       h += '<div class="box"><h3>' + e(T.thievesWere) + '</h3><p>' + (rev.data.thieves || []).map(function (id) {
         var p = R.player(id) || {}; return '<b>' + e(p.name) + '</b> · ' + e(roleName(p.role)) + (inList(s.caught, id) ? ' (' + e(T.caught) + ')' : '');
-      }).join('<br>') + '</p></div><div class="box"><h3>' + e(T.topicWas) + '</h3><p>' + e(L(THIEF.topics[rev.data.version])) + '</p></div>';
+      }).join('<br>') + '</p></div><div class="box"><h3>' + e(T.topicWas) + '</h3><p>' + e(L(P().topics[rev.data.version])) + '</p></div>';
     }
     if (rev) {
       var th = rev.data.thieves || [], best = null;
@@ -267,10 +280,10 @@
       present = R.shuffle(present, seed);
       var plan = [];
       for (var i = 1; i <= rounds; i++) plan.push(present[(i - 1) % present.length] || 'guard');
-      var qs = R.shuffle(THIEF.questions.map(function (q, k) { return k; }), seed + 1);
+      var qs = R.shuffle(P().questions.map(function (q, k) { return k; }), seed + 1);
       R._cardOpen = false;
       R.setState('play', { g: (st().g || 0) + 1, phase: 'card', nThieves: r.thieves, rounds: rounds, round: 0, plan: plan, qs: qs, caught: [], cleared: [], handled: [] });
-    }).catch(function (err) { SOZ.toast(/need_5/.test(err && err.message) ? R.t('needPlayers', { n: 5 }) : R.T.errNet); R.refresh(); });
+    }).catch(function (err) { SOZ.toast(/need_5/.test(err && err.message) ? R.t('needPlayers', { n: 5 }) : PT().errNet); R.refresh(); });
   }
 
   R.games.thief = {
@@ -301,7 +314,7 @@
       var bind = function (sel, fn) { var b = document.querySelectorAll(sel); for (var i = 0; i < b.length; i++) b[i].onclick = fn; };
       bind('[data-role]', function () {
         var id = this.getAttribute('data-role'), me = R.player(R.me.player);
-        R.call('pick_role', { p_role: me && me.role === id ? null : id }).then(R.refresh).catch(function () { SOZ.toast(R.T.roleTaken); R.refresh(); });
+        R.call('pick_role', { p_role: me && me.role === id ? null : id }).then(R.refresh).catch(function () { SOZ.toast(PT().roleTaken); R.refresh(); });
       });
       bind('[data-vote]', function () { var s = st(); R.event('vote', { g: s.g, r: s.round, target: this.getAttribute('data-vote') }); });
       bind('[data-confirm]', function () { var s = st(); R.event('confirm', { g: s.g, r: s.round, yes: this.getAttribute('data-confirm') === '1' }); });
@@ -316,7 +329,7 @@
       var me = R.player(R.me.player), s = st();
       if (R.data.room.status === 'play' && me && !me.role && !me.waiting && !R._autoRole) {
         R._autoRole = 1;
-        var taken = act().map(function (p) { return p.role; }), free = THIEF.roles.filter(function (r) { return taken.indexOf(r.id) < 0; });
+        var taken = act().map(function (p) { return p.role; }), free = P().roles.filter(function (r) { return taken.indexOf(r.id) < 0; });
         var pick = free[Math.floor(Math.random() * free.length)];
         if (pick) R.call('pick_role', { p_role: pick.id }).then(function () { R._autoRole = 0; R.refresh(); }).catch(function () { R._autoRole = 0; R.refresh(); });
       }

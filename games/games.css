@@ -88,3 +88,7 @@
 .ct-x{position:absolute;top:8px;right:10px;width:36px;height:36px;border:0;background:transparent;color:#7D8494;font-size:26px;cursor:pointer}
 .ct-lbl{font-size:12px;color:#7D8494;margin:16px 0 4px}
 .ct-m{font-size:19px;line-height:1.35}.ct-ex{font-size:16px;line-height:1.4;color:#3B4458;font-style:italic}
+
+/* secret choice window is always white: dark text for the thief's options too */
+.qbox .vote{color:#15213A;border-color:#D5D8DE}
+.qbox .vote .nm{color:#15213A}

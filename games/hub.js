@@ -1,0 +1,80 @@
+/* Games hub: choose language and game, set options, create or join a room. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = 'ky', game = null;
+  try { lang = localStorage.getItem('soz-lang') || (navigator.language || '').slice(0, 2); } catch (e) {}
+  if (!TXT[lang]) lang = 'ky';
+
+  var OPTS = {
+    taboo: [
+      { key: 'teams', label: 'teams', vals: [2, 3, 4], def: 2, fmt: function (v) { return v; } },
+      { key: 'time', label: 'time', vals: [60, 120, 180], def: 60, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } }
+    ],
+    thief: [
+      { key: 'discuss', label: 'discuss', vals: [60, 120, 180, 300], def: 120, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } },
+      { key: 'vote', label: 'vote', vals: [30, 60], def: 60, fmt: function (v, T) { return v < 60 ? v + ' ' + T.sec : '1 ' + T.min; } },
+      { key: 'rounds', label: 'rounds', vals: [3, 4, 5], def: 3, fmt: function (v) { return v; } }
+    ]
+  };
+  var settings = {};
+
+  function text() {
+    var T = TXT[lang];
+    $('t-title').textContent = T.hubTitle; $('t-sub').textContent = T.hubSub;
+    $('t-taboo').textContent = T.taboo; $('t-taboo-sub').textContent = T.tabooSub;
+    $('t-thief').textContent = T.thief; $('t-thief-sub').textContent = T.thiefSub;
+    $('t-name').textContent = T.yourName; $('create').textContent = T.create;
+    $('t-orjoin').textContent = T.orJoin; $('joinBtn').textContent = T.join;
+    var b = document.querySelectorAll('#langs button');
+    for (var i = 0; i < b.length; i++) b[i].className = b[i].getAttribute('data-l') === lang ? 'on' : '';
+    var g = document.querySelectorAll('.game');
+    for (var j = 0; j < g.length; j++) g[j].className = 'game' + (g[j].getAttribute('data-g') === game ? ' on' : '');
+    opts();
+  }
+  function opts() {
+    var T = TXT[lang], el = $('opts');
+    if (!game) { $('setup').style.display = 'none'; return; }
+    $('setup').style.display = '';
+    var h = '';
+    OPTS[game].forEach(function (o) {
+      if (settings[o.key] == null) settings[o.key] = o.def;
+      h += '<div class="lbl">' + T[o.label] + '</div><div class="seg">';
+      o.vals.forEach(function (v) {
+        h += '<button data-k="' + o.key + '" data-v="' + v + '" class="' + (settings[o.key] === v ? 'on' : '') + '">' + o.fmt(v, T) + '</button>';
+      });
+      h += '</div>';
+    });
+    el.innerHTML = h;
+  }
+
+  $('langs').addEventListener('click', function (e) {
+    var l = e.target.getAttribute && e.target.getAttribute('data-l'); if (!l) return;
+    lang = l; try { localStorage.setItem('soz-lang', l); } catch (x) {} text();
+  });
+  var gs = document.querySelectorAll('.game');
+  for (var i = 0; i < gs.length; i++) gs[i].addEventListener('click', function () {
+    game = this.getAttribute('data-g'); settings = {}; text();
+    setTimeout(function () { $('setup').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+  });
+  $('opts').addEventListener('click', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (!k) return;
+    settings[k] = +e.target.getAttribute('data-v'); opts();
+  });
+
+  $('name').value = NET.name();
+  $('create').addEventListener('click', function () {
+    var T = TXT[lang], nm = $('name').value.trim(), btn = this;
+    if (!nm) { $('name').focus(); return; }
+    NET.name(nm); btn.disabled = true; $('err').textContent = '';
+    NET.rpc('create_room', { p_game: game, p_lang: lang, p_settings: settings, p_name: nm }).then(function (r) {
+      NET.save(r.code, { player: r.player, token: r.token });
+      location.href = 'room/?r=' + r.code;
+    }).catch(function () { btn.disabled = false; $('err').textContent = T.errNet; });
+  });
+  $('joinBtn').addEventListener('click', function () {
+    var c = $('code').value.trim().toUpperCase();
+    if (c.length === 4) location.href = 'room/?r=' + c; else $('code').focus();
+  });
+
+  text();
+})();

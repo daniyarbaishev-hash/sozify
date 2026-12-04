@@ -1,0 +1,281 @@
+/* Find the Thief: roles with habits, secret cards, clues, open voting, checks. Host phone drives the phases. */
+(function () {
+  var R = window.ROOM, e = R.esc;
+  var secretCache = {};
+
+  function L(o) { return o[R.lang] || o.en; }
+  function role(id) { for (var i = 0; i < THIEF.roles.length; i++) if (THIEF.roles[i].id === id) return THIEF.roles[i]; return null; }
+  function roleName(id) { var r = role(id); return r ? L(r)[0] : '—'; }
+  function habit(id) { var r = role(id); return r ? L(r)[1] : ''; }
+  function st() { return R.data.room.state || {}; }
+  function set() { return R.data.room.settings || {}; }
+  function act() { return R.data.players.filter(function (p) { return p.active && !p.waiting; }); }
+  function inList(a, id) { return (a || []).indexOf(id) > -1; }
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function evs(kind) { return R.data.events.filter(function (x) { return x.kind === kind; }); }
+
+  function secret(cb) {
+    var g = st().g; if (secretCache[g] !== undefined) return secretCache[g];
+    secretCache[g] = null;
+    R.call('get_secret').then(function (d) { secretCache[g] = d || false; R._force = 1; R.refresh(); }).catch(function () { delete secretCache[g]; });
+    return null;
+  }
+
+  // ---------- lobby ----------
+  function lobby() {
+    var T = R.T, players = act(), me = R.player(R.me.player), taken = {};
+    players.forEach(function (p) { if (p.role) taken[p.role] = p.id; });
+    var h = '<div class="ttl">' + e(T.thief) + '</div><div class="sub">' + e(T.story) + '</div>' +
+      '<div class="lbl">' + e(T.pickRole) + '</div><div class="roles">';
+    THIEF.roles.forEach(function (r) {
+      var who = taken[r.id], mine = who === R.me.player;
+      h += '<button class="role' + (mine ? ' mine' : who ? ' taken' : '') + '" data-role="' + r.id + '"' + (who && !mine ? ' disabled' : '') + '>' +
+        e(L(r)[0]) + '<small>' + (who ? e((R.player(who) || {}).name) : '') + '</small></button>';
+    });
+    h += '</div><div class="lbl">' + e(T.players) + ' · ' + players.length + '</div>' +
+      R.playerList({ extra: function (p) { return p.role ? '<small>· ' + e(roleName(p.role)) + '</small>' : ''; } });
+    if (R.isHost()) {
+      h += '<button class="btn" id="th-intro"' + (players.length < 5 ? ' disabled' : '') + '>' + e(T.start) + '</button>';
+      if (players.length < 5) h += '<div class="sub" style="margin-top:8px">' + e(R.t('needPlayers', { n: 5 })) + '</div>';
+    } else h += '<div class="box"><p>' + e(T.waitHost) + '</p></div>';
+    return h;
+  }
+
+  // ---------- intro: everyone tells about themselves and their habit ----------
+  function intro() {
+    var T = R.T, me = R.player(R.me.player);
+    var h = '<div class="ttl">' + e(T.introTitle) + '</div><div class="sub">' + e(T.introHint) + '</div>';
+    if (me && me.role) h += '<div class="box"><h3>' + e(T.yourRole) + '</h3><p><b>' + e(roleName(me.role)) + '</b></p><div class="hint">' + e(T.habit) + ': ' + e(habit(me.role)) + '</div></div>';
+    h += '<div class="plist">';
+    act().forEach(function (p) {
+      h += '<div class="pl" style="align-items:flex-start;padding:8px 0"><span class="dot' + (R.online(p) ? '' : ' off') + '" style="margin-top:7px"></span><span class="nm">' +
+        e(p.name) + ' · <b>' + e(roleName(p.role)) + '</b><small style="display:block;margin:2px 0 0">' + e(habit(p.role)) + '</small></span></div>';
+    });
+    h += '</div>';
+    if (R.isHost()) h += '<button class="btn" id="th-deal">' + e(T.start) + '</button>';
+    return h;
+  }
+
+  // ---------- secret card ----------
+  function cardHtml(sec, open) {
+    var T = R.T;
+    if (!sec) return '<div class="secret"><p>' + e(T.loading) + '</p></div>';
+    if (!open) return '<div class="secret" id="th-card"><div class="big">' + e(T.cardTitle) + '</div><p>' + e(T.tapToSee) + '</p></div>';
+    if (sec.thief) return '<div class="secret" id="th-card"><div class="big" style="color:#E23B3F">' + e(T.thiefRole) + '</div><p>' + e(T.thiefText) + '</p></div>';
+    return '<div class="secret" id="th-card"><div class="big" style="color:#1FA06A">' + e(T.innocent) + '</div><p>' + e(T.innocentText) + '</p><div class="topic">' + e(L(THIEF.topics[sec.version])) + '</div></div>';
+  }
+
+  function clueBox(r) {
+    var T = R.T, s = st(), key = s.plan[r - 1];
+    if (key !== 'secret') return '<div class="box"><h3>' + e(T.clue) + '</h3><p>' + e(L(THIEF.clues[key])) + '</p></div>';
+    var sec = secret(), c = sec && THIEF.secret[sec.clue];
+    if (!c) return '<div class="box"><h3>' + e(T.secretClue) + '</h3><p>' + e(T.loading) + '</p></div>';
+    var personal = sec.thief ? L(c.thief) : L(c.innocent).replace('{x}', L((sec.clue === 'pen' ? THIEF.pens : THIEF.foods)[sec.version]));
+    return '<div class="box" style="border-color:#7B4FE0"><h3 style="color:#7B4FE0">' + e(T.secretClue) + '</h3><p>' + e(L(c.public)) + '</p><div class="hint">' + e(personal) + '</div></div>';
+  }
+  function questionBox(r) {
+    var q = THIEF.questions[st().qs[(r - 1) % st().qs.length]], t = L(q);
+    return '<div class="box"><h3>' + e(R.T.question) + '</h3><p>' + e(t[0]) + '</p><div class="hint">' + e(R.T.answerLike) + ' ' + e(t[1]) + '</div></div>';
+  }
+
+  // last vote of each voter in this round
+  function tally(kind, r) {
+    var s = st(), last = {};
+    R.data.events.forEach(function (x) { if (x.kind === kind && x.data && x.data.r === r && x.data.g === s.g) last[x.player] = x.data; });
+    return last;
+  }
+  function canVote(id) { var s = st(); return !inList(s.caught, id); }
+  function targets() { var s = st(); return act().filter(function (p) { return !inList(s.caught, p.id) && !inList(s.cleared, p.id); }); }
+
+  function guessUI() {
+    var T = R.T, sec = secret(), s = st();
+    if (!sec || !sec.thief || inList(s.caught, R.me.player)) return '';
+    if (evs('guess').some(function (x) { return x.player === R.me.player; })) return '';
+    if (!R._guessOpen) return '<button class="btn alt" id="th-iam" style="margin-top:22px">' + e(T.iAmThief) + '</button>';
+    return topicChoice();
+  }
+  function topicChoice() {
+    var h = '<div class="box"><h3>' + e(R.T.guessTopic) + '</h3>';
+    R.shuffle(['A', 'B', 'C', 'D'], st().g * 7 + 3).forEach(function (v) {
+      h += '<button class="vote" data-guess="' + v + '"><span class="nm">' + e(L(THIEF.topics[v])) + '</span></button>';
+    });
+    return h + '</div>';
+  }
+
+  function play() {
+    var T = R.T, s = st(), me = R.me.player, h = '';
+    if (s.phase === 'intro') return intro();
+    var sec = secret();
+    if (s.phase === 'card') {
+      h += '<div class="ttl">' + e(T.cardTitle) + '</div>' + cardHtml(sec, R._cardOpen) + '<div class="sub" style="margin-top:12px">' + e(T.rules3) + '</div>';
+      if (R.isHost()) h += '<button class="btn" id="th-round">' + e(T.round) + ' 1 →</button>';
+      return h;
+    }
+    h += '<div class="sub" style="margin-top:14px">' + e(T.round) + ' ' + s.round + ' / ' + s.rounds + '</div>';
+    var tgt = s.target && R.player(s.target);
+    if (s.phase === 'clue') {
+      h += R.timer(s.ends) + clueBox(s.round) + questionBox(s.round) +
+        '<div class="box"><div class="phr">' + T.phrases.map(e).join('<br>') + '</div></div>';
+      if (R.isHost()) h += '<button class="btn alt" id="th-skip">' + e(T.vote) + ' →</button>';
+    } else if (s.phase === 'vote') {
+      var votes = tally('vote', s.round), counts = {}, names = {};
+      for (var v in votes) { var t = votes[v].target; counts[t] = (counts[t] || 0) + 1; (names[t] = names[t] || []).push((R.player(v) || {}).name); }
+      h += '<div class="ttl" style="font-size:22px">' + e(T.voteTitle) + '</div><div class="sub">' + e(T.changeVote) + '</div>' + R.timer(s.ends);
+      var mine = votes[me] && votes[me].target, may = canVote(me);
+      targets().forEach(function (p) {
+        h += '<button class="vote' + (mine === p.id ? ' mine' : '') + '" data-vote="' + p.id + '"' + (p.id === me || !may ? ' disabled' : '') + '><span class="nm">' + e(p.name) +
+          '<small>' + e(roleName(p.role)) + (names[p.id] ? ' · ← ' + e(names[p.id].join(', ')) : '') + '</small></span><span class="n">' + (counts[p.id] || '') + '</span></button>';
+      });
+      if (R.isHost()) h += '<button class="btn alt" id="th-skip">' + e(T.next) + ' →</button>';
+    } else if (s.phase === 'tie' || s.phase === 'kept') {
+      h += '<div class="big-msg">' + e(s.phase === 'tie' ? T.tie : T.notChecked) + '</div>';
+      if (R.isHost()) h += '<button class="btn" id="th-next">' + e(T.next) + ' →</button>';
+    } else if (s.phase === 'last') {
+      h += '<div class="lbl" style="text-align:center">' + e(T.lastWord) + '</div><div class="big-msg" style="margin-top:4px">' + e(tgt ? tgt.name : '') + '</div>' +
+        '<div class="sub" style="text-align:center">' + e(R.t('lastWordHint', { name: tgt ? tgt.name : '' })) + '</div>' + R.timer(s.ends);
+      if (R.isHost()) h += '<button class="btn alt" id="th-skip">' + e(T.next) + ' →</button>';
+    } else if (s.phase === 'confirm') {
+      var cv = tally('confirm', s.round), yes = 0, no = 0;
+      for (var c in cv) { if (cv[c].yes) yes++; else no++; }
+      h += '<div class="big-msg">' + e(R.t('confirmQ', { name: tgt ? tgt.name : '' })) + '</div>' + R.timer(s.ends);
+      var my = cv[me], dis = me === s.target || !canVote(me) ? ' disabled' : '';
+      h += '<div class="acts"><button class="btn ' + (my && !my.yes ? 'no' : 'alt') + '" data-confirm="0"' + dis + '>' + e(T.no) + ' · ' + no + '</button>' +
+        '<button class="btn ' + (my && my.yes ? 'ok' : 'alt') + '" data-confirm="1"' + dis + '>' + e(T.yes) + ' · ' + yes + '</button></div>';
+      if (R.isHost()) h += '<button class="btn alt" id="th-skip">' + e(T.next) + ' →</button>';
+    } else if (s.phase === 'checked') {
+      h += '<div class="big-msg" style="color:' + (s.isThief ? '#E23B3F' : '#1FA06A') + '">' + e(R.t(s.isThief ? 'isThief' : 'isInnocent', { name: tgt ? tgt.name : '' })) + '</div>';
+      if (s.isThief) {
+        var g = evs('guess').filter(function (x) { return x.player === s.target; })[0];
+        if (!g) {
+          h += '<div class="sub" style="text-align:center">' + e(T.lastChance) + '</div>';
+          if (me === s.target) h += topicChoice();
+        } else h += '<div class="big-msg" style="font-size:22px">' + e(g.data.correct ? T.guessRight : T.guessWrong) + '</div>';
+      }
+      if (R.isHost() && (!s.isThief || evs('guess').some(function (x) { return x.player === s.target; }))) h += '<button class="btn" id="th-next">' + e(T.next) + ' →</button>';
+    }
+    if (s.phase !== 'checked') h += guessUI();
+    return h;
+  }
+
+  function end() {
+    var T = R.T, s = st(), rev = evs('reveal')[0], h = '';
+    var msg = s.result === 'team' ? T.teamWins : s.result === 'thieves' ? T.thievesWin : T.draw;
+    h += '<div class="big-msg" style="color:' + (s.result === 'team' ? '#1FA06A' : s.result === 'thieves' ? '#E23B3F' : 'inherit') + '">' + e(msg) + '</div>';
+    if (rev) {
+      h += '<div class="box"><h3>' + e(T.thievesWere) + '</h3><p>' + (rev.data.thieves || []).map(function (id) {
+        var p = R.player(id) || {}; return '<b>' + e(p.name) + '</b> · ' + e(roleName(p.role)) + (inList(s.caught, id) ? ' (' + e(T.caught) + ')' : '');
+      }).join('<br>') + '</p></div><div class="box"><h3>' + e(T.topicWas) + '</h3><p>' + e(L(THIEF.topics[rev.data.version])) + '</p></div>';
+    }
+    if (R.isHost()) h += '<button class="btn" id="th-new">' + e(T.newGame) + '</button>';
+    return h;
+  }
+
+  // ---------- host: moving between phases ----------
+  function finish(result) {
+    R.call('thief_reveal').then(function () { var s = copy(st()); s.phase = 'end'; s.result = result; R.setState('end', s); }).catch(R.refresh);
+  }
+  function nextRound() {
+    var s = copy(st());
+    if (s.round >= s.rounds) {
+      var c = (s.caught || []).length;
+      return finish(c >= s.nThieves ? 'team' : c === 0 ? 'thieves' : 'draw');
+    }
+    s.round++; s.phase = 'clue'; s.ends = NET.now() + (set().discuss || 120) * 1000; delete s.target; delete s.isThief;
+    R.setState('play', s);
+  }
+  function afterVote() {
+    var s = copy(st()), votes = tally('vote', s.round), counts = {}, top = null, best = 0, tie = false;
+    for (var v in votes) { var t = votes[v].target; counts[t] = (counts[t] || 0) + 1; }
+    for (var k in counts) { if (counts[k] > best) { best = counts[k]; top = k; tie = false; } else if (counts[k] === best) tie = true; }
+    if (!top || tie) { s.phase = 'tie'; return R.setState('play', s); }
+    s.phase = 'last'; s.target = top; s.ends = NET.now() + 30000; R.setState('play', s);
+  }
+  function afterConfirm() {
+    var s = copy(st()), cv = tally('confirm', s.round), yes = 0, no = 0;
+    for (var c in cv) { if (cv[c].yes) yes++; else no++; }
+    if (yes <= no) { s.phase = 'kept'; return R.setState('play', s); }
+    R.call('thief_check', { p_target: s.target }).then(function (isThief) {
+      s.phase = 'checked'; s.isThief = !!isThief;
+      if (isThief) { if (!inList(s.caught, s.target)) s.caught.push(s.target); }
+      else if (!inList(s.cleared, s.target)) s.cleared.push(s.target);
+      R.setState('play', s);
+    }).catch(R.refresh);
+  }
+  // a thief named a topic (with "I'm the thief!" or as the last chance)
+  function handleGuesses() {
+    var s = st(), todo = evs('guess').filter(function (x) { return !inList(s.handled, x.id); })[0];
+    if (!todo) return false;
+    var n = copy(s); n.handled = (n.handled || []).concat([todo.id]);
+    if (todo.data.correct) { R.setState('play', n).then(function () { finish('thieves'); }); return true; }
+    if (!inList(n.caught, todo.player)) n.caught.push(todo.player);
+    if (n.caught.length >= n.nThieves) { R.setState('play', n).then(function () { finish('team'); }); return true; }
+    R.setState('play', n); return true;
+  }
+
+  function deal() {
+    R.call('thief_start').then(function (r) {
+      var present = act().map(function (p) { return p.role; }).filter(function (x) { return x && THIEF.clues[x]; });
+      var rounds = set().rounds || 3, seed = Date.now() % 100000;
+      present = R.shuffle(present, seed);
+      var secretRound = rounds < 2 ? 1 : 2 + Math.floor(Math.random() * (rounds - 1)), plan = [];
+      for (var i = 1; i <= rounds; i++) plan.push(i === secretRound ? 'secret' : present[(i - 1) % present.length] || 'guard');
+      var qs = R.shuffle(THIEF.questions.map(function (q, k) { return k; }), seed + 1);
+      R._cardOpen = false;
+      R.setState('play', { g: (st().g || 0) + 1, phase: 'card', nThieves: r.thieves, rounds: rounds, round: 0, plan: plan, qs: qs, caught: [], cleared: [], handled: [] });
+    }).catch(function (err) { SOZ.toast(/need_5/.test(err && err.message) ? R.t('needPlayers', { n: 5 }) : R.T.errNet); R.refresh(); });
+  }
+
+  R.games.thief = {
+    render: function (R) {
+      var s = R.data.room.status;
+      return s === 'lobby' ? lobby() : s === 'end' ? end() : play();
+    },
+    after: function (R) {
+      var on = function (id, fn) { var b = document.getElementById(id); if (b) b.onclick = function () { this.disabled = true; fn(); }; };
+      on('th-intro', function () { R.setState('play', { g: st().g || 0, phase: 'intro' }); });
+      on('th-deal', deal);
+      on('th-round', function () { var s = copy(st()); s.round = 1; s.phase = 'clue'; s.ends = NET.now() + (set().discuss || 120) * 1000; R.setState('play', s); });
+      on('th-next', nextRound);
+      on('th-skip', function () { var s = copy(st()); s.ends = NET.now() - 1000; R.setState('play', s); });
+      on('th-new', function () { R.setState('lobby', { g: st().g || 0 }); });
+      var card = document.getElementById('th-card');
+      if (card) card.onclick = function () {
+        R._cardOpen = !R._cardOpen; R._force = 1; document.getElementById('app').innerHTML = R.games.thief.render(R); R.games.thief.after(R);
+        clearTimeout(R._cardT); if (R._cardOpen) R._cardT = setTimeout(function () { R._cardOpen = false; var c = document.getElementById('th-card'); if (c) c.outerHTML = cardHtml(secret(), false); R.games.thief.after(R); }, 5000);
+      };
+      var iam = document.getElementById('th-iam');
+      if (iam) iam.onclick = function () { R._guessOpen = true; document.getElementById('app').innerHTML = R.games.thief.render(R); R.games.thief.after(R); };
+      var bind = function (sel, fn) { var b = document.querySelectorAll(sel); for (var i = 0; i < b.length; i++) b[i].onclick = fn; };
+      bind('[data-role]', function () {
+        var id = this.getAttribute('data-role'), me = R.player(R.me.player);
+        R.call('pick_role', { p_role: me && me.role === id ? null : id }).then(R.refresh).catch(function () { SOZ.toast(R.T.roleTaken); R.refresh(); });
+      });
+      bind('[data-vote]', function () { var s = st(); R.event('vote', { g: s.g, r: s.round, target: this.getAttribute('data-vote') }); });
+      bind('[data-confirm]', function () { var s = st(); R.event('confirm', { g: s.g, r: s.round, yes: this.getAttribute('data-confirm') === '1' }); });
+      bind('[data-guess]', function () {
+        var all = document.querySelectorAll('[data-guess]'); for (var i = 0; i < all.length; i++) all[i].disabled = true;
+        R._guessOpen = false; R.call('thief_guess', { p_version: this.getAttribute('data-guess') }).then(R.refresh).catch(R.refresh);
+      });
+      // a player without a role gets a free one when the game starts
+      var me = R.player(R.me.player), s = st();
+      if (R.data.room.status === 'play' && me && !me.role && !me.waiting && !R._autoRole) {
+        R._autoRole = 1;
+        var taken = act().map(function (p) { return p.role; }), free = THIEF.roles.filter(function (r) { return taken.indexOf(r.id) < 0; });
+        var pick = free[Math.floor(Math.random() * free.length)];
+        if (pick) R.call('pick_role', { p_role: pick.id }).then(function () { R._autoRole = 0; R.refresh(); }).catch(function () { R._autoRole = 0; R.refresh(); });
+      }
+    },
+    tick: function (R) {
+      var s = st(); if (R.data.room.status !== 'play' || R._busyHost) return;
+      var key = s.g + ':' + s.round + ':' + s.phase + ':' + R.data.room.ver;
+      if (R._lastKey === key) return;
+      if (handleGuesses()) { R._lastKey = key; return; }
+      if (!s.ends || NET.now() < s.ends + 500) return;
+      R._lastKey = key;
+      if (s.phase === 'clue') { var n = copy(s); n.phase = 'vote'; n.ends = NET.now() + (set().vote || 60) * 1000; R.setState('play', n); }
+      else if (s.phase === 'vote') afterVote();
+      else if (s.phase === 'last') { var m = copy(s); m.phase = 'confirm'; m.ends = NET.now() + 30000; R.setState('play', m); }
+      else if (s.phase === 'confirm') afterConfirm();
+    }
+  };
+})();

@@ -30,9 +30,9 @@
     clearTimeout(tt); tt = setTimeout(function () { el.className = 'toast'; }, 1800);
   };
 
-  function openQr(label) {
+  function openQr(label, url) {
     var ov = document.getElementById('soz-qr');
-    var url = location.origin + location.pathname;
+    url = url || (location.origin + location.pathname);
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'soz-qr'; ov.className = 'ov';
       var q = qrcode(0, 'M'); q.addData(url); q.make();
@@ -68,7 +68,7 @@
     fillWordmarks(); fillArts();
     var b = document.querySelectorAll('[data-qr]');
     for (var i = 0; i < b.length; i++) b[i].addEventListener('click', function (e) {
-      e.stopPropagation(); openQr(this.getAttribute('data-qr'));
+      e.stopPropagation(); openQr(this.getAttribute('data-qr'), this.getAttribute('data-qr-url'));
     });
   });
 })();

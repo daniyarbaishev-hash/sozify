@@ -227,3 +227,13 @@ window.THIEF = {
   };
   for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
 })();
+
+/* «Есть контакт»: own word */
+(function () {
+  var add = {
+    ky: { ctOwn: 'Өз сөзүм', ctOwnLabel: 'Сөзүңүздү жазыңыз', ctOwnPh: 'мисалы, friendship', ctOwnHint: 'Сөздү сиз гана көрөсүз. Тамгалар гана, 2–20 тамга.', ctOwnBack: 'Тизмеден тандоо', ctOwnBad: 'Тамгалар гана, 2–20 тамга' },
+    ru: { ctOwn: 'Своё слово', ctOwnLabel: 'Напишите своё слово', ctOwnPh: 'например, friendship', ctOwnHint: 'Слово видите только вы. Только буквы, от 2 до 20.', ctOwnBack: 'Выбрать из списка', ctOwnBad: 'Только буквы, от 2 до 20' },
+    en: { ctOwn: 'My own word', ctOwnLabel: 'Type your word', ctOwnPh: 'e.g. friendship', ctOwnHint: 'Only you can see it. Letters only, 2–20.', ctOwnBack: 'Pick from the list', ctOwnBad: 'Letters only, 2–20' }
+  };
+  for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
+})();

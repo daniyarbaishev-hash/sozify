@@ -6,6 +6,7 @@
   var R = window.ROOM, e = R.esc;
   var W = window.CONTACT_WORDS || [];
   var picking = false, busy = false;
+  var own = false, ownText = '';   // «my own word»: typed on this phone, kept while the screen redraws
   var cand = null;
   try { var c0 = localStorage.getItem('soz-ct-cand'); if (c0 !== null && W[+c0]) cand = +c0; } catch (x) {}
 
@@ -28,10 +29,13 @@
     }
     return h + '</div>';
   }
-  function card(R, idx, open, mode, withQ) {
-    var word = W[idx].w;
+  // a word from the list has a meaning («?»); a word typed by a player has none
+  function wordOf(s) { return s.cw || W[s.w].w; }
+  function qOf(s) { return s.cw ? null : s.w; }
+  function card(R, idx, open, mode, withQ, word) {
+    word = word || W[idx].w;
     return '<div class="ct-card">' +
-      (withQ ? '<button class="ct-q" data-ctq="' + idx + '" aria-label="?">?</button>' : '') +
+      (withQ && idx !== null ? '<button class="ct-q" data-ctq="' + idx + '" aria-label="?">?</button>' : '') +
       tiles(word, open, mode) +
       '<div class="ct-count">' + e(R.t('ctLetters', { n: word.length })) + '</div></div>';
   }
@@ -47,23 +51,38 @@
   }
 
   // my own word search: only on this phone, nobody else sees it
+  function ownWord() { return (ownText || '').replace(/\s+/g, ''); }
+  function ownOk(w) { return /^[A-Za-zА-Яа-яЁёӨөҮүҢң]{2,20}$/.test(w); }
+  function ownPick(R) {
+    var T = R.T, w = ownWord();
+    return '<div class="sub" style="text-align:center;margin-top:16px">' + e(T.ctFirst) + '</div>' +
+      '<div class="ct-own"><label for="ct-word">' + e(T.ctOwnLabel) + '</label>' +
+      '<input id="ct-word" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + e(T.ctOwnPh) + '" value="' + e(ownText) + '">' +
+      '<div id="ct-own-prev">' + (w ? card(R, null, 0, 'all', false, w) : '') + '</div>' +
+      '<div class="sub" style="text-align:center;margin-top:8px">' + e(T.ctOwnHint) + '</div></div>' +
+      '<button class="btn" id="ct-own-ok">' + e(T.ctConfirm) + '</button>' +
+      '<button class="ct-cancel" id="ct-own-back">' + e(T.ctOwnBack) + '</button>';
+  }
+
   function pick(R) {
     var T = R.T;
+    if (own) return ownPick(R);
     if (cand === null || (st(R).used || []).indexOf(cand) >= 0) keep(randomWord(st(R).used));
     return '<div class="sub" style="text-align:center;margin-top:16px">' + e(T.ctFirst) + '</div>' +
       '<div id="ct-pick">' + card(R, cand, 0, 'all', true) + '</div>' +
       '<div class="acts"><button class="btn alt" id="ct-shuffle">' + e(T.ctShuffle) + '</button><button class="btn" id="ct-confirm">' + e(T.ctConfirm) + '</button></div>' +
+      '<button class="ct-ownbtn" id="ct-own">✎ ' + e(T.ctOwn) + '</button>' +
       '<button class="ct-cancel" id="ct-cancel">' + e(T.ctCancel) + '</button>';
   }
 
   function play(R) {
     var T = R.T, s = st(R), h = '';
     if (s.leader === me(R)) {
-      h += card(R, s.w, s.open, 'leader', true);
-      if (s.open < W[s.w].w.length) h += '<div class="sub" style="text-align:center;margin-top:10px">' + e(T.ctTapNext) + '</div>';
+      h += card(R, qOf(s), s.open, 'leader', true, wordOf(s));
+      if (s.open < wordOf(s).length) h += '<div class="sub" style="text-align:center;margin-top:10px">' + e(T.ctTapNext) + '</div>';
       h += '<button class="btn ok" id="ct-guessed">' + e(T.ctGuessed) + '</button>';
     } else {
-      h += card(R, s.w, s.open, 'players', false);
+      h += card(R, qOf(s), s.open, 'players', false, wordOf(s));
       h += '<div class="sub" style="text-align:center;margin-top:10px">' + e(T.ctHint) + '</div>';
       if (leaderGone(R)) h += '<div class="sub" style="text-align:center;margin-top:14px">' + e(T.ctLeft) + '</div>' + newBtn(R);
     }
@@ -73,7 +92,7 @@
   function done(R) {
     var T = R.T, s = st(R);
     return '<div class="big-msg" style="font-size:22px;margin-bottom:0">' + e(T.ctWordWas) + '</div>' +
-      card(R, s.w, 0, 'all', true) + newBtn(R) + R.playerList();
+      card(R, qOf(s), 0, 'all', true, wordOf(s)) + newBtn(R) + R.playerList();
   }
 
   // ---------- actions ----------
@@ -121,7 +140,7 @@
   R.games.contact = {
     render: function (R) {
       var p = phase(R);
-      if (p === 'play') { picking = false; return play(R); }   // someone confirmed first: my search closes
+      if (p === 'play') { picking = false; own = false; return play(R); }   // someone confirmed first: my search closes
       if (picking) return pick(R);
       return p === 'done' ? done(R) : idle(R);
     },
@@ -129,6 +148,22 @@
       var $ = function (id) { return document.getElementById(id); };
       if ($('ct-new')) $('ct-new').onclick = function () { picking = true; redraw(); window.scrollTo(0, 0); };
       if ($('ct-cancel')) $('ct-cancel').onclick = function () { picking = false; redraw(); };
+      if ($('ct-own')) $('ct-own').onclick = function () { own = true; redraw(); var i = $('ct-word'); if (i) i.focus(); };
+      if ($('ct-own-back')) $('ct-own-back').onclick = function () { own = false; redraw(); };
+      // the room may redraw while someone is typing: keep the cursor at the end of the word
+      if ($('ct-word')) $('ct-word').onfocus = function () { var n = this.value.length; try { this.setSelectionRange(n, n); } catch (x) {} };
+      if ($('ct-word')) $('ct-word').oninput = function () {
+        ownText = this.value; var w = ownWord();
+        $('ct-own-prev').innerHTML = w ? card(R, null, 0, 'all', false, w) : '';
+      };
+      if ($('ct-own-ok')) $('ct-own-ok').onclick = function () {
+        var w = ownWord();
+        if (!ownOk(w)) { SOZ.toast(R.T.ctOwnBad); return; }
+        if (busy) return; busy = true; this.disabled = true;
+        var s = st(R);
+        R.setState('play', { g: (s.g || 0) + 1, phase: 'play', leader: me(R), w: -1, cw: w.toLowerCase(), open: 0, used: s.used || [] })
+          .then(function () { busy = false; if (st(R).leader === me(R)) ownText = ''; });
+      };
       if ($('ct-shuffle')) $('ct-shuffle').onclick = function () {
         keep(randomWord(st(R).used));
         var box = $('ct-pick'); box.innerHTML = card(R, cand, 0, 'all', true);

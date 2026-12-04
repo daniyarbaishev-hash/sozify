@@ -1,15 +1,19 @@
 /* «Есть контакт» (Contact). Words are in contact-words.js.
-   One player picks a secret word and opens its letters one by one; the rest play out loud.
-   Anyone can start the next round and become the one who picks the word. ES5 for old iPhones. */
+   Between rounds everyone can browse words on their own phone; whoever presses «Confirm» first
+   picks the word, and the round starts for everybody. Each phone remembers the word it stopped on.
+   The picker opens letters one by one; the rest play out loud. ES5 for old iPhones. */
 (function () {
   var R = window.ROOM, e = R.esc;
   var W = window.CONTACT_WORDS || [];
-  var cand = null, candG = null, busy = false;
+  var picking = false, busy = false;
+  var cand = null;
+  try { var c0 = localStorage.getItem('soz-ct-cand'); if (c0 !== null && W[+c0]) cand = +c0; } catch (x) {}
 
   function st(R) { return R.data.room.state || {}; }
   function phase(R) { return R.data.room.status === 'lobby' ? 'idle' : (st(R).phase || 'idle'); }
   function me(R) { return R.me.player; }
   function leaderGone(R) { var p = R.player(st(R).leader); return !p || !R.online(p); }
+  function keep(i) { cand = i; try { localStorage.setItem('soz-ct-cand', i); } catch (x) {} }
 
   // ---------- letters ----------
   function fontFor(n) { return n <= 8 ? 30 : n <= 10 ? 25 : n <= 12 ? 21 : 18; }
@@ -25,61 +29,51 @@
     return h + '</div>';
   }
   function card(R, idx, open, mode, withQ) {
-    var word = W[idx].w, T = R.T;
+    var word = W[idx].w;
     return '<div class="ct-card">' +
       (withQ ? '<button class="ct-q" data-ctq="' + idx + '" aria-label="?">?</button>' : '') +
       tiles(word, open, mode) +
       '<div class="ct-count">' + e(R.t('ctLetters', { n: word.length })) + '</div></div>';
   }
-  function who(R) {
-    var p = R.player(st(R).leader);
-    return '<div class="sub" style="margin-top:14px">' + e(R.T.ctLeader) + ': <b style="color:var(--ink)">' + e(p ? p.name : '?') + '</b></div>';
-  }
-  function thinkBtn(R, label) { return '<button class="btn" id="ct-think">' + e(label) + '</button>'; }
+  function newBtn(R) { return '<button class="btn" id="ct-new">' + e(R.T.ctNew) + '</button>'; }
 
   // ---------- screens ----------
   function idle(R) {
     var T = R.T, act = R.data.players.filter(function (p) { return p.active; });
     var h = '<div class="ttl">' + e(T.contact) + '</div><div class="box"><h3>' + e(T.ctRulesTitle) + '</h3><ol class="ct-rules">';
     T.ctRules.forEach(function (r) { h += '<li>' + e(r) + '</li>'; });
-    h += '</ol></div>' + thinkBtn(R, T.ctThink);
+    h += '</ol></div>' + newBtn(R);
     return h + '<div class="lbl">' + e(T.players) + ' · ' + act.length + '</div>' + R.playerList();
   }
 
+  // my own word search: only on this phone, nobody else sees it
   function pick(R) {
-    var T = R.T, s = st(R);
-    if (s.leader !== me(R)) {
-      var p = R.player(s.leader);
-      var h = '<div class="big-msg" style="font-size:22px">' + e(R.t('ctPicking', { name: p ? p.name : '?' })) + '</div>';
-      if (leaderGone(R)) h += '<div class="sub" style="text-align:center">' + e(R.t('ctLeft', { name: p ? p.name : '?' })) + '</div>' + thinkBtn(R, T.ctNewRound);
-      return h + R.playerList();
-    }
-    if (cand === null || candG !== s.g) { cand = randomWord(s.used); candG = s.g; }
-    return who(R) + '<div id="ct-pick">' + card(R, cand, 0, 'all', true) + '</div>' +
-      '<div class="acts"><button class="btn alt" id="ct-shuffle">' + e(T.ctShuffle) + '</button><button class="btn" id="ct-confirm">' + e(T.ctConfirm) + '</button></div>';
+    var T = R.T;
+    if (cand === null || (st(R).used || []).indexOf(cand) >= 0) keep(randomWord(st(R).used));
+    return '<div class="sub" style="text-align:center;margin-top:16px">' + e(T.ctFirst) + '</div>' +
+      '<div id="ct-pick">' + card(R, cand, 0, 'all', true) + '</div>' +
+      '<div class="acts"><button class="btn alt" id="ct-shuffle">' + e(T.ctShuffle) + '</button><button class="btn" id="ct-confirm">' + e(T.ctConfirm) + '</button></div>' +
+      '<button class="ct-cancel" id="ct-cancel">' + e(T.ctCancel) + '</button>';
   }
 
   function play(R) {
-    var T = R.T, s = st(R), h = who(R);
+    var T = R.T, s = st(R), h = '';
     if (s.leader === me(R)) {
       h += card(R, s.w, s.open, 'leader', true);
-      h += '<div class="sub" style="text-align:center;margin-top:10px">' + e(s.open < W[s.w].w.length ? T.ctTapNext : '') + '</div>';
+      if (s.open < W[s.w].w.length) h += '<div class="sub" style="text-align:center;margin-top:10px">' + e(T.ctTapNext) + '</div>';
       h += '<button class="btn ok" id="ct-guessed">' + e(T.ctGuessed) + '</button>';
     } else {
       h += card(R, s.w, s.open, 'players', false);
       h += '<div class="sub" style="text-align:center;margin-top:10px">' + e(T.ctHint) + '</div>';
-      if (leaderGone(R)) {
-        var p = R.player(s.leader);
-        h += '<div class="sub" style="text-align:center;margin-top:14px">' + e(R.t('ctLeft', { name: p ? p.name : '?' })) + '</div>' + thinkBtn(R, T.ctNewRound);
-      }
+      if (leaderGone(R)) h += '<div class="sub" style="text-align:center;margin-top:14px">' + e(T.ctLeft) + '</div>' + newBtn(R);
     }
     return h + R.playerList();
   }
 
   function done(R) {
     var T = R.T, s = st(R);
-    return who(R) + '<div class="big-msg" style="font-size:22px;margin-bottom:0">' + e(T.ctWordWas) + '</div>' +
-      card(R, s.w, 0, 'all', true) + thinkBtn(R, T.ctNewRound) + R.playerList();
+    return '<div class="big-msg" style="font-size:22px;margin-bottom:0">' + e(T.ctWordWas) + '</div>' +
+      card(R, s.w, 0, 'all', true) + newBtn(R) + R.playerList();
   }
 
   // ---------- actions ----------
@@ -90,11 +84,11 @@
     if (!free.length) for (var j = 0; j < W.length; j++) if (j !== cand) free.push(j);
     return free[Math.floor(Math.random() * free.length)];
   }
-  function save(R, s) {
-    if (busy) return; busy = true;
-    R.setState('play', s).then(function () { busy = false; }, function () { busy = false; });
+  // redraw this phone only (for local changes that don't touch the room)
+  function redraw() {
+    var g = R.games.contact, app = document.getElementById('app');
+    app.innerHTML = g.render(R); g.after(R);
   }
-  function copy(R) { return JSON.parse(JSON.stringify(st(R))); }
 
   // ---------- meaning pop-up ----------
   var TABS = [['ru', 'RU'], ['ky', 'KG'], ['en', 'EN']];
@@ -106,7 +100,8 @@
     var x = W[idx], T = R.T, ov = document.getElementById('ct-ov');
     if (!ov) { ov = document.createElement('div'); ov.id = 'ct-ov'; ov.className = 'ov'; document.body.appendChild(ov); }
     t = t || tab();
-    var h = '<div class="ct-mean"><button class="ct-x" data-ctclose="1" aria-label="Close">×</button><div class="ct-w">' + e(x.w) + '</div><div class="seg ct-tabs">';
+    var h = '<div class="ct-mean"><button class="ct-x" data-ctclose="1" aria-label="Close">×</button><div class="ct-w">' + e(x.w) + '</div>' +
+      '<div class="ct-ipa">' + e(x.ipa || '') + '</div><div class="ct-rus">' + e(x.rus || '') + '</div><div class="seg ct-tabs">';
     TABS.forEach(function (p) { h += '<button data-cttab="' + p[0] + '" data-ctidx="' + idx + '" class="' + (p[0] === t ? 'on' : '') + '">' + p[1] + '</button>'; });
     h += '</div><div class="ct-lbl">' + e(T.ctMeaning) + '</div><p class="ct-m">' + e(x[t]) + '</p>' +
       '<div class="ct-lbl">' + e(T.ctExample) + '</div><p class="ct-ex">' + e(x.ex) + '</p></div>';
@@ -126,30 +121,36 @@
   R.games.contact = {
     render: function (R) {
       var p = phase(R);
-      return p === 'pick' ? pick(R) : p === 'play' ? play(R) : p === 'done' ? done(R) : idle(R);
+      if (p === 'play') { picking = false; return play(R); }   // someone confirmed first: my search closes
+      if (picking) return pick(R);
+      return p === 'done' ? done(R) : idle(R);
     },
     after: function (R) {
       var $ = function (id) { return document.getElementById(id); };
-      if ($('ct-think')) $('ct-think').onclick = function () {
-        this.disabled = true; var s = st(R);
-        save(R, { g: (s.g || 0) + 1, phase: 'pick', leader: me(R), used: s.used || [] });
-      };
+      if ($('ct-new')) $('ct-new').onclick = function () { picking = true; redraw(); window.scrollTo(0, 0); };
+      if ($('ct-cancel')) $('ct-cancel').onclick = function () { picking = false; redraw(); };
       if ($('ct-shuffle')) $('ct-shuffle').onclick = function () {
-        cand = randomWord(st(R).used);
+        keep(randomWord(st(R).used));
         var box = $('ct-pick'); box.innerHTML = card(R, cand, 0, 'all', true);
         box.firstChild.className = 'ct-card mix';
       };
       if ($('ct-confirm')) $('ct-confirm').onclick = function () {
-        this.disabled = true; var s = copy(R);
-        s.phase = 'play'; s.w = cand; s.open = 0; s.used = (s.used || []).concat([cand]);
-        save(R, s);
+        if (busy) return; busy = true; this.disabled = true;
+        var s = st(R), w = cand;
+        // if another phone confirmed a moment earlier, the room version no longer matches and this is refused
+        R.setState('play', { g: (s.g || 0) + 1, phase: 'play', leader: me(R), w: w, open: 0, used: (s.used || []).concat([w]) })
+          .then(function () { busy = false; if (st(R).leader === me(R)) keep(randomWord(st(R).used)); });
       };
       var nx = document.querySelector('[data-ct-open]');
       if (nx) nx.onclick = function () {
-        this.className = 't t-on'; var s = copy(R); s.open = (s.open || 0) + 1; save(R, s);
+        if (busy) return; busy = true;
+        this.className = 't t-on'; var s = JSON.parse(JSON.stringify(st(R))); s.open = (s.open || 0) + 1;
+        R.setState('play', s).then(function () { busy = false; });
       };
       if ($('ct-guessed')) $('ct-guessed').onclick = function () {
-        this.disabled = true; var s = copy(R); s.phase = 'done'; save(R, s);
+        if (busy) return; busy = true; this.disabled = true;
+        var s = JSON.parse(JSON.stringify(st(R))); s.phase = 'done';
+        R.setState('play', s).then(function () { busy = false; });
       };
     },
     tick: function () {}

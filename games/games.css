@@ -81,7 +81,10 @@
 .ct-count{font-size:14px;color:#7D8494;margin-top:14px}
 .ct-rules{padding-left:20px;font-size:15px;line-height:1.45}.ct-rules li+li{margin-top:6px}
 .ct-mean{position:relative;background:#fff;color:#15213A;border-radius:20px;padding:22px 20px 20px;width:88%;max-width:400px;--line:#D5D8DE;--ink:#15213A;--mut:#7D8494;--soft:#F2F1EE}
-.ct-w{font-size:28px;font-weight:700;text-align:center;margin:4px 0 12px}
+.ct-w{font-size:28px;font-weight:700;text-align:center;margin:4px 0 6px}
+.ct-ipa{font:500 17px -apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:#2E6BE6;text-align:center}
+.ct-rus{font-size:16px;color:#5E6575;text-align:center;margin:2px 0 12px}
+.ct-cancel{display:block;margin:14px auto 0;border:0;background:transparent;color:var(--mut);font:600 15px Onest,sans-serif;padding:8px 16px;cursor:pointer}
 .ct-x{position:absolute;top:8px;right:10px;width:36px;height:36px;border:0;background:transparent;color:#7D8494;font-size:26px;cursor:pointer}
 .ct-lbl{font-size:12px;color:#7D8494;margin:16px 0 4px}
 .ct-m{font-size:19px;line-height:1.35}.ct-ex{font-size:16px;line-height:1.4;color:#3B4458;font-style:italic}

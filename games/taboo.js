@@ -75,6 +75,9 @@
     if (showWord) {
       h += '<div class="wcard"><div class="w">' + e(card.w) + '</div><div class="tb">' + card.t.map(function (x) { return '<div>' + e(x) + '</div>'; }).join('') + '</div></div>';
     }
+    var isOver = NET.now() > st.ends;
+    if (isOver) h += '<div class="big-msg" style="font-size:22px;margin-top:14px">' + e(T.turnOver) + '</div>';
+    if (isOver && (me === ex || R.isHost())) h += '<button class="btn" id="tb-next">' + e(T.next) + ' →</button>';
     if (me === ex) h += '<div class="acts"><button class="btn mid" data-tb="skip">' + e(T.skip) + '</button><button class="btn ok" data-tb="correct">' + e(T.correct) + '</button></div>';
     else if (myTeam === exTeam) h += '<div class="big-msg" style="margin-top:40px">' + e(T.guessHint) + '</div>';
     else if (myTeam != null) h += '<div class="acts"><button class="btn no" data-tb="foul">' + e(T.foul) + '</button></div><div class="sub" style="margin-top:8px">' + e(T.watchHint) + '</div>';
@@ -136,12 +139,6 @@
         R.event(this.getAttribute('data-tb'), { g: st.g, t: st.turn, w: cur.idx });
       };
     },
-    tick: function (R) {
-      var st = R.data.room.state;
-      if (R.data.room.status !== 'play' || st.phase !== 'turn' || !st.ends) return;
-      if (NET.now() > st.ends + 700 && R._advanced !== st.g + ':' + st.turn) {
-        R._advanced = st.g + ':' + st.turn; SOZ.toast(R.T.turnOver); nextTurn(R);
-      }
-    }
+    tick: function () {}   // the timer only shows time; the explainer or host presses "Next"
   };
 })();

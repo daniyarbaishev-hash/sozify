@@ -50,11 +50,21 @@
     h += '<div class="plist">';
     act().forEach(function (p) {
       h += '<div class="pl" style="align-items:flex-start;padding:8px 0"><span class="dot' + (R.online(p) ? '' : ' off') + '" style="margin-top:7px"></span><span class="nm">' +
-        e(p.name) + ' · <b>' + e(roleName(p.role)) + '</b><small style="display:block;margin:2px 0 0">' + e(habit(p.role)) + '</small></span></div>';
+        (readyInfo().ids[p.id] ? '✓ ' : '') + e(p.name) + ' · <b>' + e(roleName(p.role)) + '</b><small style="display:block;margin:2px 0 0">' + e(habit(p.role)) + '</small></span></div>';
     });
     h += '</div>';
-    if (R.isHost()) h += '<button class="btn" id="th-deal">' + e(T.start) + '</button>';
+    var rd = readyInfo(), mine = rd.ids[R.me.player];
+    h += '<div class="sub" style="margin-top:14px;text-align:center">' + e(R.t('readyCount', { n: rd.n, m: rd.m })) + '</div>';
+    h += '<button class="btn' + (mine ? ' ok' : '') + '" id="th-ready"' + (mine ? ' disabled' : '') + '>' + (mine ? '✓ ' : '') + e(T.ready) + '</button>';
+    if (R.isHost() && rd.n < rd.m) h += '<button class="btn alt" id="th-deal">' + e(T.startAnyway) + '</button>';
     return h;
+  }
+  // everyone presses "ready" after introductions; bots are always ready
+  function readyInfo() {
+    var g = st().g, ids = {}, n = 0, m = 0;
+    R.data.events.forEach(function (x) { if (x.kind === 'ready' && x.data && x.data.g === g) ids[x.player] = 1; });
+    act().forEach(function (p) { m++; if (p.bot || ids[p.id]) { n++; ids[p.id] = 1; } });
+    return { ids: ids, n: n, m: m };
   }
 
   // ---------- secret card ----------
@@ -103,6 +113,17 @@
     return h + '</div>';
   }
 
+  function over(s) { return s.ends && NET.now() > s.ends ? '' : ' alt'; }
+  function overNote(s) { return s.ends && NET.now() > s.ends ? '<div class="sub" style="text-align:center;margin-top:10px">' + e(R.T.timeUp) + '</div>' : ''; }
+  // host moves to the next step only by pressing the button
+  function advance() {
+    var s = st();
+    if (s.phase === 'clue') { var n = copy(s); n.phase = 'vote'; n.ends = NET.now() + (set().vote || 60) * 1000; R.setState('play', n); }
+    else if (s.phase === 'vote') afterVote();
+    else if (s.phase === 'last') { var m = copy(s); m.phase = 'confirm'; m.ends = NET.now() + 30000; R.setState('play', m); }
+    else if (s.phase === 'confirm') afterConfirm();
+  }
+
   function play() {
     var T = R.T, s = st(), me = R.me.player, h = '';
     if (s.phase === 'intro') return intro();
@@ -112,12 +133,14 @@
       if (R.isHost()) h += '<button class="btn" id="th-round">' + e(T.round) + ' 1 →</button>';
       return h;
     }
-    h += '<div class="sub" style="margin-top:14px">' + e(T.round) + ' ' + s.round + ' / ' + s.rounds + '</div>';
+    h += '<div class="rhead" style="margin-top:10px"><div class="sub" style="flex:1">' + e(T.round) + ' ' + s.round + ' / ' + s.rounds + '</div>' +
+      '<button class="btn alt" id="th-mycard" style="width:auto;height:38px;margin:0;padding:0 14px;font-size:14px">' + e(T.myCard) + '</button></div>';
+    if (R._peek) h += cardHtml(sec, true);
     var tgt = s.target && R.player(s.target);
     if (s.phase === 'clue') {
       h += R.timer(s.ends) + clueBox(s.round) + questionBox(s.round) +
         '<div class="box"><div class="phr">' + T.phrases.map(e).join('<br>') + '</div></div>';
-      if (R.isHost()) h += '<button class="btn alt" id="th-skip">' + e(T.vote) + ' →</button>';
+      h += overNote(s); if (R.isHost()) h += '<button class="btn' + over(s) + '" id="th-skip">' + e(T.vote) + ' →</button>';
     } else if (s.phase === 'vote') {
       var votes = tally('vote', s.round), counts = {}, names = {};
       for (var v in votes) { var t = votes[v].target; counts[t] = (counts[t] || 0) + 1; (names[t] = names[t] || []).push((R.player(v) || {}).name); }
@@ -127,14 +150,14 @@
         h += '<button class="vote' + (mine === p.id ? ' mine' : '') + '" data-vote="' + p.id + '"' + (p.id === me || !may ? ' disabled' : '') + '><span class="nm">' + e(p.name) +
           '<small>' + e(roleName(p.role)) + (names[p.id] ? ' · ← ' + e(names[p.id].join(', ')) : '') + '</small></span><span class="n">' + (counts[p.id] || '') + '</span></button>';
       });
-      if (R.isHost()) h += '<button class="btn alt" id="th-skip">' + e(T.next) + ' →</button>';
+      h += overNote(s); if (R.isHost()) h += '<button class="btn' + over(s) + '" id="th-skip">' + e(T.next) + ' →</button>';
     } else if (s.phase === 'tie' || s.phase === 'kept') {
       h += '<div class="big-msg">' + e(s.phase === 'tie' ? T.tie : T.notChecked) + '</div>';
       if (R.isHost()) h += '<button class="btn" id="th-next">' + e(T.next) + ' →</button>';
     } else if (s.phase === 'last') {
       h += '<div class="lbl" style="text-align:center">' + e(T.lastWord) + '</div><div class="big-msg" style="margin-top:4px">' + e(tgt ? tgt.name : '') + '</div>' +
         '<div class="sub" style="text-align:center">' + e(R.t('lastWordHint', { name: tgt ? tgt.name : '' })) + '</div>' + R.timer(s.ends);
-      if (R.isHost()) h += '<button class="btn alt" id="th-skip">' + e(T.next) + ' →</button>';
+      h += overNote(s); if (R.isHost()) h += '<button class="btn' + over(s) + '" id="th-skip">' + e(T.next) + ' →</button>';
     } else if (s.phase === 'confirm') {
       var cv = tally('confirm', s.round), yes = 0, no = 0;
       for (var c in cv) { if (cv[c].yes) yes++; else no++; }
@@ -142,7 +165,7 @@
       var my = cv[me], dis = me === s.target || !canVote(me) ? ' disabled' : '';
       h += '<div class="acts"><button class="btn ' + (my && !my.yes ? 'no' : 'alt') + '" data-confirm="0"' + dis + '>' + e(T.no) + ' · ' + no + '</button>' +
         '<button class="btn ' + (my && my.yes ? 'ok' : 'alt') + '" data-confirm="1"' + dis + '>' + e(T.yes) + ' · ' + yes + '</button></div>';
-      if (R.isHost()) h += '<button class="btn alt" id="th-skip">' + e(T.next) + ' →</button>';
+      h += overNote(s); if (R.isHost()) h += '<button class="btn' + over(s) + '" id="th-skip">' + e(T.next) + ' →</button>';
     } else if (s.phase === 'checked') {
       h += '<div class="big-msg" style="color:' + (s.isThief ? '#E23B3F' : '#1FA06A') + '">' + e(R.t(s.isThief ? 'isThief' : 'isInnocent', { name: tgt ? tgt.name : '' })) + '</div>';
       if (s.isThief) {
@@ -238,7 +261,13 @@
       on('th-deal', deal);
       on('th-round', function () { var s = copy(st()); s.round = 1; s.phase = 'clue'; s.ends = NET.now() + (set().discuss || 120) * 1000; R.setState('play', s); });
       on('th-next', nextRound);
-      on('th-skip', function () { var s = copy(st()); s.ends = NET.now() - 1000; R.setState('play', s); });
+      on('th-skip', advance);
+      on('th-ready', function () { R.event('ready', { g: st().g }); });
+      var mc = document.getElementById('th-mycard');
+      if (mc) mc.onclick = function () {
+        R._peek = !R._peek; R._force = 1; R.refresh();
+        clearTimeout(R._peekT); if (R._peek) R._peekT = setTimeout(function () { R._peek = false; R._force = 1; R.refresh(); }, 5000);
+      };
       on('th-new', function () { R.setState('lobby', { g: st().g || 0 }); });
       var card = document.getElementById('th-card');
       if (card) card.onclick = function () {
@@ -268,16 +297,13 @@
       }
     },
     tick: function (R) {
-      var s = st(); if (R.data.room.status !== 'play' || R._busyHost) return;
+      var s = st(); if (R.data.room.status !== 'play') return;
       var key = s.g + ':' + s.round + ':' + s.phase + ':' + R.data.room.ver;
       if (R._lastKey === key) return;
       if (handleGuesses()) { R._lastKey = key; return; }
-      if (!s.ends || NET.now() < s.ends + 500) return;
-      R._lastKey = key;
-      if (s.phase === 'clue') { var n = copy(s); n.phase = 'vote'; n.ends = NET.now() + (set().vote || 60) * 1000; R.setState('play', n); }
-      else if (s.phase === 'vote') afterVote();
-      else if (s.phase === 'last') { var m = copy(s); m.phase = 'confirm'; m.ends = NET.now() + 30000; R.setState('play', m); }
-      else if (s.phase === 'confirm') afterConfirm();
+      if (s.phase === 'intro') { var rd = readyInfo(); if (rd.m >= 5 && rd.n >= rd.m) { R._lastKey = key; deal(); } }
+      // when a timer runs out, the screen only shows "time's up"; the host decides when to go on
+      if (s.ends && NET.now() > s.ends && R._overShown !== key) { R._overShown = key; R._force = 1; R.refresh(); }
     }
   };
 })();

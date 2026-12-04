@@ -81,6 +81,7 @@
       var left = +els[i].getAttribute('data-ends') - NET.now();
       els[i].textContent = R.fmt(left);
       els[i].className = 'timer' + (left < 10000 ? ' low' : '');
+      if (left < 0 && !els[i].getAttribute('data-done')) { els[i].setAttribute('data-done', 1); R._force = 1; render(); }
     }
     if (R.data && R.isHost() && game().tick) game().tick(R);
   }

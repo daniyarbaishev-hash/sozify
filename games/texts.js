@@ -1,6 +1,7 @@
 /* All game texts in three languages. Kyrgyz texts should be checked by a native speaker from the club. */
 window.TXT = {
   ky: {
+    myCard: 'Менин карточкам', readyCount: 'Даяр: {n} / {m}', startAnyway: 'Күтпөй баштоо', timeUp: 'Убакыт бүттү. Даяр болгондо улантабыз',
     langName: 'Кыргызча',
     hubTitle: 'Оюндар', hubSub: 'Оюнду жана тилди тандаңыз',
     taboo: 'Табу', tabooSub: 'Сөздү тыюу салынган сөздөрсүз түшүндүр',
@@ -23,7 +24,7 @@ window.TXT = {
     // thief
     story: 'Бишкек, жума. «Тулпар Тех» стартабы жашыруун тиркеме жасап жатат. Саат 19:00дө негиздөөчү бардык команданы жолугушууга чакырды. Жашыруун долбоор салынган ноутбук анын кабинетинде калды. 19:30да ноутбук жок болуп чыкты. Имарат жабык. Ууру команданын ичинде.',
     pickRole: 'Ролуңузду тандаңыз', roleTaken: 'Бул роль бош эмес', yourRole: 'Сиздин ролуңуз', habit: 'Адат',
-    introTitle: 'Таанышуу', introHint: 'Ар ким өзүн жана адатын тааныштырат. Даяр болгондо алып баруучу «Баштоо» басат.',
+    introTitle: 'Таанышуу', introHint: 'Ар ким өзүн жана адатын тааныштырат. Андан кийин ар ким «Мен даярмын» басат.',
     cardTitle: 'Жашыруун карточка', tapToSee: 'Көрүү үчүн басыңыз', innocent: 'Күнөөсүз', thiefRole: 'Ууру',
     innocentText: 'Уурулук болгондо сиз жолугушууда болгонсуз. Жолугушуунун темасы:',
     thiefText: 'Баары жолугушууда отурганда сиз ноутбукту уурдадыңыз. Жолугушуунун темасын билбейсиз. Сизге калп айтууга болот.',
@@ -39,6 +40,7 @@ window.TXT = {
     phrases: ['Саат 19:00дө кайда элең?', 'Менимче, ___ ууру, анткени ___.', 'Бул чындык эмес!', 'Жооп бергим келбейт.', 'Ойлонуп көрөйүн…']
   },
   ru: {
+    myCard: 'Моя карточка', readyCount: 'Готовы: {n} из {m}', startAnyway: 'Начать, не дожидаясь', timeUp: 'Время вышло. Продолжим, когда будете готовы',
     langName: 'Русский',
     hubTitle: 'Игры', hubSub: 'Выберите игру и язык',
     taboo: 'Табу', tabooSub: 'Объясни слово, не называя запретных',
@@ -59,7 +61,7 @@ window.TXT = {
     results: 'Итоги', bestPlayer: 'Лучше всех объяснял', points: 'очк.', turnOver: 'Время вышло!', of: 'из',
     story: 'Бишкек, пятница. Стартап «Tulpar Tech» делает секретное приложение. В 19:00 основатель собрал всю команду на встречу. Ноутбук с секретным проектом остался у него в кабинете. В 19:30 ноутбука уже не было. Здание закрыто. Вор среди команды.',
     pickRole: 'Выберите роль', roleTaken: 'Эту роль уже заняли', yourRole: 'Ваша роль', habit: 'Привычка',
-    introTitle: 'Знакомство', introHint: 'Каждый рассказывает о себе и своей привычке. Когда все готовы, ведущий жмёт «Старт».',
+    introTitle: 'Знакомство', introHint: 'Каждый рассказывает о себе и своей привычке. Потом каждый жмёт «Я готов».',
     cardTitle: 'Тайная карточка', tapToSee: 'Нажмите, чтобы посмотреть', innocent: 'Невиновный', thiefRole: 'Вор',
     innocentText: 'Во время кражи вы были на встрече. Тема встречи:',
     thiefText: 'Пока все были на встрече, вы украли ноутбук. Тему встречи вы не знаете. Вам можно врать.',
@@ -75,6 +77,7 @@ window.TXT = {
     phrases: ['Где ты был в 19:00?', 'Я думаю, ___ вор, потому что ___.', 'Это неправда!', 'Я не хочу отвечать.', 'Дай подумать…']
   },
   en: {
+    myCard: 'My card', readyCount: 'Ready: {n} / {m}', startAnyway: 'Start anyway', timeUp: 'Time’s up. Continue when you’re ready',
     langName: 'English',
     hubTitle: 'Games', hubSub: 'Choose a game and a language',
     taboo: 'Taboo', tabooSub: 'Explain the word without the taboo words',
@@ -95,7 +98,7 @@ window.TXT = {
     results: 'Results', bestPlayer: 'Best explainer', points: 'pts', turnOver: 'Time’s up!', of: 'of',
     story: 'Bishkek, Friday. The startup “Tulpar Tech” is making a secret app. At 7 PM the founder called the whole team to a meeting. The laptop with the secret project stayed in the founder’s office. At 7:30 PM the laptop was gone. The building was locked. The thief is one of the team.',
     pickRole: 'Choose your role', roleTaken: 'This role is taken', yourRole: 'Your role', habit: 'Habit',
-    introTitle: 'Introductions', introHint: 'Everyone talks about themselves and their habit. When everyone is ready, the host presses “Start”.',
+    introTitle: 'Introductions', introHint: 'Everyone talks about themselves and their habit. Then everyone presses “I’m ready”.',
     cardTitle: 'Secret card', tapToSee: 'Tap to see', innocent: 'Not guilty', thiefRole: 'Thief',
     innocentText: 'During the theft you were at the meeting. The meeting topic:',
     thiefText: 'While everyone was at the meeting, you stole the laptop. You don’t know the meeting topic. You can lie.',

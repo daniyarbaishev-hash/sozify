@@ -56,6 +56,9 @@
     var focus = document.activeElement && document.activeElement.id;
     $('app').innerHTML = g.render(R);
     if (g.after) g.after(R);
+    $('rulesbtn').style.display = '';
+    if ($('rules-lobby')) $('rules-lobby').onclick = R.showRules;
+    if (R.data.room.status === 'lobby') SOZ.tip($('qrbtn'), R.T.qrTip, 'soz-tip-roomqr');
     if (focus && $(focus)) $(focus).focus();
     window.scrollTo(0, y);
   }
@@ -124,8 +127,22 @@
   $('rcode').innerHTML = code ? 'Код <b>' + code + '</b>' : '';
   $('qrbtn').onclick = function (e) {
     e.stopPropagation();
-    SOZ.openQr((R.T && R.T.scan) || 'Scan', location.origin + location.pathname + '?r=' + code);
+    SOZ.openQr((R.T && R.T.scan) || 'Scan', location.origin + location.pathname + '?r=' + code, R.T && R.T.qrRoom);
   };
+  // «?» in the header: the rules of this game, any time
+  R.showRules = function () {
+    if (!R.data) return;
+    var T = R.T, ov = document.getElementById('rules-ov');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'rules-ov'; document.body.appendChild(ov); ov.onclick = function (e) { if (e.target === ov || e.target.id === 'rules-close') ov.className = 'ov rules-ov'; }; }
+    var h = '<div class="qbox"><h3>' + R.esc(T.rulesTitle) + '</h3><ol>';
+    GAME_RULES(T, R.data.room.game).forEach(function (r) { h += '<li>' + R.esc(r) + '</li>'; });
+    ov.innerHTML = h + '</ol><button class="btn" id="rules-close">OK</button></div>';
+    ov.className = 'ov rules-ov on';
+  };
+  $('rulesbtn').onclick = function (e) { e.stopPropagation(); R.showRules(); };
+  // lobby pieces: how to invite friends, and a rules button
+  R.invite = function () { return '<div class="invite">' + R.esc(R.t('invite', { code: code })) + '</div>'; };
+  R.rulesLobbyBtn = function () { return '<button class="btn alt" id="rules-lobby" style="height:44px;font-size:15px">' + R.esc(R.T.rulesBtn) + '</button>'; };
   document.addEventListener('DOMContentLoaded', function () { if (!code) noRoom(); else start(); });
 
   // shared pieces used by both games
@@ -145,7 +162,7 @@
   };
   // test helper: host can fill the room with silent bots
   R.botButton = function () {
-    return R.isHost() ? '<button class="btn alt" id="add-bot" style="height:44px;font-size:15px">+ Бот · Bot</button>' : '';
+    return R.isHost() ? '<button class="btn alt" id="add-bot" style="height:44px;font-size:15px">' + R.esc(R.T.bot || '+ Bot') + '</button>' : '';
   };
   document.addEventListener('click', function (e) {
     if (e.target.id === 'add-bot') { e.target.disabled = true; R.call('add_bot').then(refresh).catch(refresh); return; }

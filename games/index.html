@@ -11,16 +11,19 @@
  <div class="bar"><a class="ib back" href="../" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a><span data-wm></span><span class="grow"></span><button class="ib" data-qr="Sözify" aria-label="QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20v1M20 14h1"/></svg></button></div>
  <div class="hero" style="padding-bottom:6px"><h1 id="t-title">Оюндар</h1><p id="t-sub"></p></div>
  <div class="seg" id="langs"><button data-l="ky">Кыргызча</button><button data-l="ru">Русский</button><button data-l="en">English</button></div>
+ <div class="lhint" id="t-langhint"></div>
  <button class="game" data-g="taboo"><b id="t-taboo"></b><span id="t-taboo-sub"></span></button>
  <button class="game" data-g="thief"><b id="t-thief"></b><span id="t-thief-sub"></span></button>
  <button class="game" data-g="contact"><b id="t-contact"></b><span id="t-contact-sub"></span></button>
  <div class="panel" id="setup" style="display:none">
+  <div id="rules"></div>
   <div class="lbl" id="t-name"></div><input class="inp" id="name" maxlength="24" autocomplete="off">
   <div id="opts"></div>
   <button class="btn" id="create"></button><div class="err" id="err"></div>
  </div>
  <div class="lbl" id="t-orjoin" style="margin-top:28px"></div>
  <div class="row2"><input class="inp code" id="code" maxlength="4" placeholder="ABCD" autocomplete="off"><button class="btn alt" id="joinBtn" style="margin-top:0"></button></div>
+ <div class="lhint" id="t-joinhint" style="text-align:left;margin-top:8px"></div>
 </div></div>
 <script src="../assets/qrcode.js"></script><script src="../assets/art.js"></script><script src="../assets/common.js"></script>
 <script src="../assets/supabase.js"></script><script src="texts.js"></script><script src="thief-places.js"></script><script src="net.js"></script><script src="hub.js"></script>

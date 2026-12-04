@@ -38,6 +38,12 @@
       h += '<button class="chip" data-r="' + r.id + '" style="--c:' + r.color + ';--cd:' + r.dark + '"><i></i><span></span></button>';
     }
     var el = $('chips'); el.innerHTML = h;
+    // a small hint under the categories until the first tap on one of them
+    var seenHint = true; try { seenHint = !!localStorage.getItem('soz-chiphint'); } catch (x) {}
+    if (UI.chips && !seenHint && DATA.rubrics.length > 1) {
+      var hint = document.createElement('div'); hint.className = 'chiphint'; hint.id = 'chiphint'; hint.textContent = UI.chips;
+      el.parentNode.insertBefore(hint, el.nextSibling);
+    }
     var spans = el.querySelectorAll('span');
     for (var j = 0; j < spans.length; j++) spans[j].textContent = DATA.rubrics[j].name;
     el.addEventListener('click', function (e) {
@@ -49,6 +55,7 @@
         SOZ.toast(UI.pickOne); return;
       }
       ON[k] = !ON[k]; chipsUI(); store(); rebuild();
+      var ch = $('chiphint'); if (ch) { ch.parentNode.removeChild(ch); try { localStorage.setItem('soz-chiphint', 1); } catch (x) {} fit(); }
       if (shown) info.textContent = count();
     });
   }

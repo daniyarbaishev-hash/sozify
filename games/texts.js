@@ -237,3 +237,42 @@ window.THIEF = {
   };
   for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
 })();
+
+/* Rules of every game and hints for newcomers */
+(function () {
+  var add = {
+    ky: {
+      rulesTitle: 'Оюндун эрежелери', rulesBtn: 'Эрежелер',
+      rulesTaboo: ['Колдонмо баарын командаларга өзү бөлөт. Ар бир оюнчу кезеги менен өз командасына сөз түшүндүрөт.', 'Түшүндүрүүчү сөздү жана тыюу салынган сөздөрдү көрөт. Сөздүн өзүн да, тыюу салынган сөздөрдү да айтпай түшүндүрүңүз.', 'Командаңыз тапса «Таптык», таба албаса «Өткөрүү» басыңыз.', 'Каршылаш команда ошол эле карточканы көрөт. Тыюу салынган сөз айтылса, «Эреже бузулду» басышат.', 'Баары түшүндүрүп бүткөндө, көп сөз тапкан команда жеңет.'],
+      rulesThief: ['Роль тандаңыз. Кезеги менен өзүңүз жана адатыңыз жөнүндө айтып, «Мен даярмын» басыңыз.', 'Ар бир оюнчу жашыруун карточка алат. Күнөөсүздөр сырды билишет: жолугушуунун темасын, шаарды же белекти. Ууру аны билбейт жана калп айта алат.', 'Ар бир раундда далил жана суроо ачылат. Баары кезеги менен жооп берип, ким ууру экенин талкуулашат.', 'Добуш берүү ачык. Көп добуш алган оюнчу актанат. Көпчүлүк ага ишенбесе, колдонмо анын ууру же ууру эмес экенин көрсөтөт.', '2-раунддан баштап баары жашыруун тандашат: күнөөсүздөр ким ууру экенин, ууру сырды. Ууру сырды тапса, дароо жеңет.', 'Бардык ууруларды кармашса, күнөөсүздөр жеңет. Раунддар бүткөнчө ууру кармалбаса, ууру жеңет. Кармалган ууруга сырды табууга акыркы мүмкүнчүлүк берилет.'],
+      langHint: 'Оюн ушул тилде болот',
+      joinHint: 'Код досуңуздун экранында, «Код» деген жерде. Же анын QR кодун телефонуңуздун камерасы менен сканерлеңиз.',
+      invite: 'Достор кошулсун: жогорку оң бурчтагы QR кодду көрсөтүңүз же {code} кодун айтыңыз.',
+      qrRoom: 'Достор ушул кодду сканерлеп, түз эле бөлмөгө киришет.', qrTip: 'Бул QR код: досторуңузга көрсөтүңүз, алар бөлмөгө киришет',
+      bot: '+ Бот (сынап көрүү үчүн)'
+    },
+    ru: {
+      rulesTitle: 'Правила игры', rulesBtn: 'Правила',
+      rulesTaboo: ['Приложение само делит всех на команды. По очереди каждый объясняет слова своей команде.', 'Объясняющий видит слово и запретные слова. Объясняйте, не называя ни само слово, ни запретные.', 'Команда угадала — жмите «Угадали». Не получается — «Пропуск».', 'Соперники видят ту же карточку. Если прозвучало запретное слово, они жмут «Нарушение».', 'Когда все объяснили, побеждает команда, угадавшая больше слов.'],
+      rulesThief: ['Выберите роль. По очереди расскажите о себе и своей привычке, потом нажмите «Я готов».', 'Каждый получает тайную карточку. Невиновные знают тайну: тему встречи, город или подарок. Вор её не знает, и ему можно врать.', 'Каждый раунд открывается улика и вопрос. Все по очереди отвечают и обсуждают, кто вор.', 'Голосование открытое. Тот, за кого больше голосов, оправдывается. Если большинство ему не верит, приложение показывает, вор он или нет.', 'Со 2-го раунда все делают тайный выбор: невиновные — кто вор, вор — какая тайна. Если вор угадал тайну, он сразу побеждает.', 'Невиновные побеждают, если поймали всех воров. Если вора не поймали до конца раундов, побеждает вор. Пойманный вор получает последний шанс угадать тайну.'],
+      langHint: 'Игра будет на этом языке',
+      joinHint: 'Код виден у друга на экране вверху, рядом со словом «Код». Или просто наведите камеру телефона на его QR-код.',
+      invite: 'Чтобы друзья зашли, покажите им QR-код (вверху справа) или скажите код {code}.',
+      qrRoom: 'Друзья сканируют этот код и сразу попадают в вашу комнату.', qrTip: 'Это QR-код: покажите друзьям, и они зайдут в комнату',
+      bot: '+ Бот (для пробы)'
+    },
+    en: {
+      rulesTitle: 'How to play', rulesBtn: 'Rules',
+      rulesTaboo: ['The app splits everyone into teams. Players take turns explaining words to their own team.', 'The explainer sees a word and its taboo words. Explain it without saying the word or any taboo word.', 'Your team got it: tap “Correct”. Stuck: tap “Skip”.', 'The other team sees the same card. If a taboo word is said, they tap “Foul”.', 'When everyone has explained, the team with the most words wins.'],
+      rulesThief: ['Pick a role. Take turns telling everyone about yourself and your habit, then tap “I’m ready”.', 'Everyone gets a secret card. The innocent know the secret: the meeting topic, the city or the gift. The thief doesn’t and may lie.', 'Each round opens a clue and a question. Everyone answers in turn and discusses who the thief is.', 'Voting is open. The person with the most votes defends themselves. If most people don’t believe them, the app shows whether they are the thief.', 'From round 2 everyone makes a secret choice: the innocent pick the thief, the thief guesses the secret. If the thief guesses it, the thief wins at once.', 'The innocent win if they catch every thief. If the thief isn’t caught by the last round, the thief wins. A caught thief gets one last chance to guess the secret.'],
+      langHint: 'The game will be in this language',
+      joinHint: 'Your friend sees the code at the top of the screen, next to “Code”. Or just point your phone camera at their QR code.',
+      invite: 'To let friends in, show them the QR code (top right) or tell them the code {code}.',
+      qrRoom: 'Friends scan this code and go straight to your room.', qrTip: 'This is a QR code: show it to friends to let them in',
+      bot: '+ Bot (to try it out)'
+    }
+  };
+  for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
+  // rules of each game, by game id
+  window.GAME_RULES = function (T, game) { return game === 'taboo' ? T.rulesTaboo : game === 'thief' ? T.rulesThief : T.ctRules; };
+})();

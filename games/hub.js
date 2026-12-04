@@ -1,5 +1,6 @@
 /* Games hub: choose language and game, set options, create or join a room. */
 (function () {
+  function SOZ_esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var $ = function (id) { return document.getElementById(id); };
   var lang = 'ky', game = null;
   try { lang = localStorage.getItem('soz-lang') || (navigator.language || '').slice(0, 2); } catch (e) {}
@@ -28,6 +29,7 @@
     $('t-contact').textContent = T.contact; $('t-contact-sub').textContent = T.contactSub;
     $('t-name').textContent = T.yourName; $('create').textContent = T.create;
     $('t-orjoin').textContent = T.orJoin; $('joinBtn').textContent = T.join;
+    $('t-langhint').textContent = T.langHint; $('t-joinhint').textContent = T.joinHint;
     var b = document.querySelectorAll('#langs button');
     for (var i = 0; i < b.length; i++) b[i].className = b[i].getAttribute('data-l') === lang ? 'on' : '';
     var g = document.querySelectorAll('.game');
@@ -38,6 +40,10 @@
     var T = TXT[lang], el = $('opts');
     if (!game) { $('setup').style.display = 'none'; return; }
     $('setup').style.display = '';
+    // rules of the chosen game, so people know what they are starting
+    var rh = '<details class="rbox"><summary>' + SOZ_esc(T.rulesTitle) + '</summary><ol>';
+    GAME_RULES(T, game).forEach(function (r) { rh += '<li>' + SOZ_esc(r) + '</li>'; });
+    $('rules').innerHTML = rh + '</ol></details>';
     var h = '';
     OPTS[game].forEach(function (o) {
       if (settings[o.key] == null) settings[o.key] = o.def;

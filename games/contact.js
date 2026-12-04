@@ -44,7 +44,7 @@
   // ---------- screens ----------
   function idle(R) {
     var T = R.T, act = R.data.players.filter(function (p) { return p.active; });
-    var h = '<div class="ttl">' + e(T.contact) + '</div><div class="box"><h3>' + e(T.ctRulesTitle) + '</h3><ol class="ct-rules">';
+    var h = '<div class="ttl">' + e(T.contact) + '</div>' + (R.data.room.status === 'lobby' ? R.invite() : '') + '<div class="box"><h3>' + e(T.ctRulesTitle) + '</h3><ol class="ct-rules">';
     T.ctRules.forEach(function (r) { h += '<li>' + e(r) + '</li>'; });
     h += '</ol></div>' + newBtn(R);
     return h + '<div class="lbl">' + e(T.players) + ' · ' + act.length + '</div>' + R.playerList();

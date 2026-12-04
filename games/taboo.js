@@ -44,6 +44,7 @@
     var T = R.T, st = R.data.room.settings || {}, act = R.data.players.filter(function (p) { return p.active; });
     var need = (st.teams || 2) * 2, h = '<div class="ttl">' + e(T.taboo) + '</div>' +
       '<div class="sub">' + e(T.teams) + ': ' + (st.teams || 2) + ' · ' + e(T.time) + ': ' + ((st.time || 60) / 60) + ' ' + e(T.min) + '</div>' +
+      R.invite() + R.rulesLobbyBtn() +
       '<div class="lbl">' + e(T.players) + ' · ' + act.length + '</div>' + R.playerList();
     if (R.isHost()) {
       h += '<button class="btn" id="tb-start"' + (act.length < need ? ' disabled' : '') + '>' + e(T.start) + '</button>';

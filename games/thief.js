@@ -39,7 +39,7 @@
   function lobby() {
     var T = PT(), players = act(), me = R.player(R.me.player), taken = {};
     players.forEach(function (p) { if (p.role) taken[p.role] = p.id; });
-    var h = '<div class="ttl">' + e(T.thief) + ' · ' + e(T['place_' + placeId()]) + '</div><div class="sub">' + e(T.story) + '</div>' +
+    var h = '<div class="ttl">' + e(T.thief) + ' · ' + e(T['place_' + placeId()]) + '</div><div class="sub">' + e(T.story) + '</div>' + R.invite() + R.rulesLobbyBtn() +
       '<div class="lbl">' + e(T.pickRole) + '</div><div class="roles">';
     P().roles.forEach(function (r) {
       var who = taken[r.id], mine = who === R.me.player;

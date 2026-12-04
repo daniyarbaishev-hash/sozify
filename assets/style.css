@@ -156,3 +156,12 @@ button{font:inherit;color:inherit}
 .ph-ex{border-top:1.5px solid #E6E8EC;padding-top:.8em;font-size:.66em;line-height:1.35;text-align:center}
 .ph-ex b{display:block;font-weight:700}
 .ph-ex span{display:block;color:#7D8494;margin-top:.2em}
+
+/* hints for newcomers */
+.qbox .qhint{display:block;font-style:normal;font-size:13px;line-height:1.35;color:#5E6575;margin:4px 0 6px;max-width:240px;margin-left:auto;margin-right:auto}
+.tipb{position:absolute;z-index:30;max-width:230px;background:#2E6BE6;color:#fff;font-size:14px;line-height:1.35;font-weight:500;padding:10px 12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.25);-webkit-animation:tipin .3s ease-out;animation:tipin .3s ease-out}
+.tipb:before{content:'';position:absolute;top:-6px;right:var(--ax,16px);margin-right:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#2E6BE6}
+@-webkit-keyframes tipin{0%{opacity:0;-webkit-transform:translateY(-4px)}100%{opacity:1;-webkit-transform:none}}
+@keyframes tipin{0%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:none}}
+.chiphint{font-size:12.5px;color:var(--mut);text-align:center;margin:2px 0 0}
+.club span.n{display:block}

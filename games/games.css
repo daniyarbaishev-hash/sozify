@@ -98,3 +98,20 @@
 .ct-own{margin-top:14px}
 .ct-own label{display:block;font-size:14px;color:var(--mut);margin:0 0 6px 4px}
 .ct-own input{width:100%;font:600 22px Onest,sans-serif;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);-webkit-appearance:none;letter-spacing:.04em}
+
+/* hints and rules */
+.lhint{font-size:13px;color:var(--mut);text-align:center;margin:6px 0 4px}
+.rbox{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 10px;margin:0 0 6px}
+.rbox h3{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 6px}
+.rbox ol{padding-left:20px;font-size:15px;line-height:1.45;margin:0}.rbox li+li{margin-top:6px}
+.ib.rq{font:700 17px Onest,sans-serif;color:var(--ink)}
+.rules-ov .qbox{text-align:left;width:min(360px,92vw);max-height:84vh;overflow:auto;color:#15213A}
+.rules-ov .qbox h3{font-size:20px;margin:0 0 10px}
+.rules-ov .qbox ol{padding-left:20px;font-size:15.5px;line-height:1.45;margin:0}.rules-ov .qbox li+li{margin-top:7px}
+.rules-ov .qbox .btn{margin-top:14px}
+.invite{font-size:14px;line-height:1.4;color:var(--ink);background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0 4px}
+.rbox summary{font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none;padding:2px 0}
+.rbox summary::-webkit-details-marker{display:none}
+.rbox summary:after{content:' ▾';color:var(--mut)}
+.rbox[open] summary:after{content:' ▴'}
+.rbox[open] summary{margin-bottom:8px}

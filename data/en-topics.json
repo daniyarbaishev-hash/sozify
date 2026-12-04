@@ -1,5 +1,5 @@
 {
-  "ui": {"tap": "Tap the card", "reshuffled": "The deck is shuffled again", "pickOne": "Choose at least one topic", "back": "Back", "scan": "Scan me"},
+  "ui": {"tap": "Tap the card", "chips": "Tap a topic to turn it on or off", "reshuffled": "The deck is shuffled again", "pickOne": "Choose at least one topic", "back": "Back", "scan": "Scan me"},
   "rubrics": [
     {"id": "general", "name": "Everyone", "color": "#7B4FE0", "dark": "#B39CFF"},
     {"id": "me", "name": "About me", "color": "#2E6BE6", "dark": "#7EA6FF"},

@@ -30,7 +30,20 @@
     clearTimeout(tt); tt = setTimeout(function () { el.className = 'toast'; }, 1800);
   };
 
-  function openQr(label, url) {
+  // what the QR code is for, in the page language (the home page has both)
+  var QR_HINT = {
+    ky: 'Досторуңуз телефондун камерасын ушул кодго тууралап, ушул бетти ачышат.',
+    ru: 'Друзья наводят камеру телефона на этот код и открывают эту же страницу.',
+    en: 'Friends point their phone camera at this code to open this page.'
+  };
+  var QR_TIP = {
+    ky: 'Бул QR код: досторуңузга көрсөтүңүз, алар ушул бетти ачат',
+    ru: 'Это QR-код: покажите друзьям, и они откроют эту страницу',
+    en: 'This is a QR code: show it to friends to open this page'
+  };
+  function pageLang() { var l = document.documentElement.getAttribute('lang'); return QR_HINT[l] ? l : 'en'; }
+
+  function openQr(label, url, hint) {
     var ov = document.getElementById('soz-qr');
     url = url || (location.origin + location.pathname);
     if (!ov) {
@@ -39,8 +52,9 @@
       var n = q.getModuleCount(), m = 2, d = '';
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
       ov.innerHTML = '<div class="qbox"><svg viewBox="0 0 ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" shape-rendering="crispEdges">' +
-        '<rect width="100%" height="100%" fill="#fff"/><path fill="#15213A" d="' + d + '"/></svg><p></p><small></small></div>';
+        '<rect width="100%" height="100%" fill="#fff"/><path fill="#15213A" d="' + d + '"/></svg><p></p><em class="qhint"></em><small></small></div>';
       ov.querySelector('p').textContent = label || 'Сканерлеңиз';
+      ov.querySelector('.qhint').textContent = hint || QR_HINT[pageLang()];
       ov.querySelector('small').textContent = url.replace(/^https?:\/\//, '');
       ov.addEventListener('click', function () { ov.className = 'ov'; });
       document.body.appendChild(ov);
@@ -48,6 +62,22 @@
     ov.className = 'ov on';
   }
   SOZ.openQr = openQr;
+
+  // a one-time bubble under a button (e.g. the QR icon) for people who come for the first time
+  SOZ.tip = function (btn, text, key) {
+    if (!btn || !text) return;
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, 1); } catch (x) { return; }
+    var r = btn.getBoundingClientRect(), t = document.createElement('div');
+    t.className = 'tipb'; t.textContent = text;
+    var cw = document.documentElement.clientWidth, right = Math.max(8, cw - r.right);
+    t.style.top = (r.bottom + window.scrollY + 10) + 'px';
+    t.style.right = right + 'px';
+    t.style.setProperty('--ax', (cw - r.right - right + r.width / 2) + 'px');   // the arrow points at the middle of the button
+    document.body.appendChild(t);
+    var gone = function () { if (t.parentNode) t.parentNode.removeChild(t); document.removeEventListener('click', gone, true); };
+    setTimeout(function () { document.addEventListener('click', gone, true); }, 50);
+    setTimeout(gone, 8000);
+  };
 
   SOZ.art = function (id, acc, ink, bg) {
     var body = (window.SOZ_ART && SOZ_ART[id]) || (window.SOZ_ART && SOZ_ART['3']) || '';
@@ -86,7 +116,8 @@
     fillWordmarks(); fillRealTalk(); fillArts();
     var b = document.querySelectorAll('[data-qr]');
     for (var i = 0; i < b.length; i++) b[i].addEventListener('click', function (e) {
-      e.stopPropagation(); openQr(this.getAttribute('data-qr'), this.getAttribute('data-qr-url'));
+      e.stopPropagation(); openQr(this.getAttribute('data-qr'), this.getAttribute('data-qr-url'), this.getAttribute('data-qr-hint'));
     });
+    if (b[0]) SOZ.tip(b[0], b[0].getAttribute('data-qr-tip') || QR_TIP[pageLang()], 'soz-tip-qr');
   });
 })();

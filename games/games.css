@@ -115,3 +115,6 @@
 .rbox summary:after{content:' ▾';color:var(--mut)}
 .rbox[open] summary:after{content:' ▴'}
 .rbox[open] summary{margin-bottom:8px}
+
+/* taboo: foul notice for the explainer */
+.foulnote{background:#FDECEC;border:1.5px solid #F6C4C5;color:#B0262B;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.4;font-weight:600;-webkit-animation:ctmix .3s ease-out;animation:ctmix .3s ease-out}

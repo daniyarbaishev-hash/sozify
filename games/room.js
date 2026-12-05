@@ -2,7 +2,14 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var code = ((location.search.match(/[?&]r=([A-Za-z]{4})/) || [])[1] || '').toUpperCase();
-  var R = window.ROOM = { code: code, data: null, me: null, T: TXT.ky, lang: 'ky', games: {} };
+  // before the room is loaded (join screen, «no room»), speak the phone's language; the game itself uses the room's language
+  function devLang() {
+    var l = ''; try { l = localStorage.getItem('soz-lang') || ''; } catch (x) {}
+    l = l || (navigator.language || '').slice(0, 2).toLowerCase();
+    return l === 'ky' || l === 'ru' ? l : (l === 'kk' ? 'ru' : 'en');
+  }
+  var DEV = devLang();
+  var R = window.ROOM = { code: code, data: null, me: null, T: TXT[DEV], lang: DEV, games: {} };
   var lastJson = '', busy = false, pending = false;
 
   R.esc = function (s) {
@@ -90,13 +97,13 @@
   }
 
   function noRoom() {
-    $('app').innerHTML = '<div class="big-msg">' + R.esc(TXT.ky.noRoom) + ' · ' + R.esc(TXT.en.noRoom) + '</div><a class="btn alt" href="../" style="text-align:center;line-height:48px">' + R.esc(R.T.home) + '</a>';
+    $('app').innerHTML = '<div class="big-msg">' + R.esc(TXT[DEV].noRoom) + '</div><a class="btn alt" href="../" style="text-align:center;line-height:48px">' + R.esc(R.T.home) + '</a>';
   }
 
   function joinForm(msg) {
     var T = R.T;
     $('app').innerHTML = '<div class="ttl">' + R.esc(T.room) + ' ' + code + '</div>' +
-      '<div class="lbl">' + R.esc(TXT.ky.yourName) + ' · ' + R.esc(TXT.ru.yourName) + ' · ' + R.esc(TXT.en.yourName) + '</div>' +
+      '<div class="lbl">' + R.esc(T.yourName) + '</div>' +
       '<input class="inp" id="jname" maxlength="24" autocomplete="off"><button class="btn" id="jgo">' + R.esc(T.join) + '</button><div class="err" id="jerr">' + R.esc(msg || '') + '</div>';
     $('jname').value = NET.name();
     $('jgo').onclick = function () {
@@ -105,7 +112,7 @@
       NET.rpc('join_room', { p_code: code, p_name: nm }).then(function (r) {
         NET.save(code, { player: r.player, token: r.token }); start();
       }).catch(function (e) {
-        joinForm(/no_room/.test(e && e.message) ? TXT.ky.noRoom + ' · ' + TXT.en.noRoom : R.T.errNet);
+        joinForm(/no_room/.test(e && e.message) ? TXT[DEV].noRoom : R.T.errNet);
       });
     };
   }

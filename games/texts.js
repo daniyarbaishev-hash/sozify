@@ -276,3 +276,17 @@ window.THIEF = {
   // rules of each game, by game id
   window.GAME_RULES = function (T, game) { return game === 'taboo' ? T.rulesTaboo : game === 'thief' ? T.rulesThief : T.ctRules; };
 })();
+
+/* Taboo: fouls flag the word, the explainer skips it himself */
+(function () {
+  var add = {
+    ky: { foulBanner: 'Каршылаштар тыюу салынган сөздү байкашты. Бул сөз эсептелбейт: «{skip}» басыңыз.', foulSent: 'Белгиленди ✓', foulList: 'Эреже бузулган сөздөр', foulGuessed: '«{correct}» басылды, упай эсептелген жок' },
+    ru: { foulBanner: 'Соперники заметили запретное слово. Это слово не засчитывается, нажмите «{skip}».', foulSent: 'Отмечено ✓', foulList: 'Нарушения', foulGuessed: 'нажали «{correct}», очко не засчитано' },
+    en: { foulBanner: 'The other team heard a taboo word. This word won’t count: tap “{skip}”.', foulSent: 'Marked ✓', foulList: 'Fouls', foulGuessed: '“{correct}” was pressed, no point' }
+  };
+  for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
+  // rules of Taboo, point 4, now match the new foul
+  TXT.ky.rulesTaboo[3] = 'Каршылаш команда ошол эле карточканы көрөт. Тыюу салынган сөз айтылса, «Эреже бузулду» басышат: түшүндүрүүчүгө билдирүү чыгат, ал сөз эсептелбейт жана аны өзү өткөрөт.';
+  TXT.ru.rulesTaboo[3] = 'Соперники видят ту же карточку. Если прозвучало запретное слово, они жмут «Нарушение»: у объясняющего появится уведомление, слово не засчитывается, и он сам жмёт «Пропуск».';
+  TXT.en.rulesTaboo[3] = 'The other team sees the same card. If a taboo word is said, they tap “Foul”: the explainer gets a notice, the word won’t count, and he taps “Skip” himself.';
+})();

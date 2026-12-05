@@ -2,7 +2,7 @@
 (function () {
   var R = window.ROOM, e = R.esc;
   var TC = ['#2E6BE6', '#F28A1E', '#1FA06A', '#D6457F'];
-  var KINDS = { correct: 1, skip: 1, foul: 1 };
+  var KINDS = { correct: 1, skip: 1 };   // these move to the next word; «foul» only flags the word
 
   function deck(R) {
     var list = (WORDS[R.lang] || WORDS.en).map(function (s) { var p = s.split('|'); return { w: p[0], t: p.slice(1) }; });
@@ -18,19 +18,32 @@
     });
     return out;
   }
+  // fouls: the other team flags the word on screen; the explainer still has to press «Skip» himself
+  function fouls(R) {
+    var st = R.data.room.state, out = {};
+    R.data.events.forEach(function (ev) {
+      if (ev.kind !== 'foul' || !ev.data || ev.data.g !== st.g) return;
+      var k = ev.data.t + ':' + ev.data.w; if (!out[k]) out[k] = ev;
+    });
+    return out;
+  }
   function teamOf(R, id) { return (R.data.room.state.teams || {})[id]; }
   function teamName(R, k) { return R.T.teamNames[k] || (R.T.team + ' ' + (k + 1)); }
 
   function stats(R) {
     var st = R.data.room.state, n = (st.nTeams || 2), teams = [], byPlayer = {};
     for (var i = 0; i < n; i++) teams.push({ k: i, ok: 0, skip: 0, foul: 0, members: [] });
+    var F = fouls(R), d = deck(R), list = [];
     (st.order || []).forEach(function (id) { var tm = teams[teamOf(R, id)]; var p = R.player(id); if (tm && p) tm.members.push(p.name); });
     marks(R).forEach(function (ev) {
       var id = st.order[ev.data.t], tm = teams[teamOf(R, id)]; if (!tm) return;
-      if (ev.kind === 'correct') { tm.ok++; byPlayer[id] = (byPlayer[id] || 0) + 1; }
-      else if (ev.kind === 'skip') tm.skip++; else tm.foul++;
+      var fouled = F[ev.data.t + ':' + ev.data.w];
+      if (fouled) {   // a fouled word never scores, even if «Correct» was pressed
+        tm.foul++; list.push({ w: d[ev.data.w % d.length].w, name: (R.player(id) || {}).name || '?', ok: ev.kind === 'correct', k: teamOf(R, id) });
+      } else if (ev.kind === 'correct') { tm.ok++; byPlayer[id] = (byPlayer[id] || 0) + 1; }
+      else tm.skip++;
     });
-    return { teams: teams, byPlayer: byPlayer };
+    return { teams: teams, byPlayer: byPlayer, fouls: list };
   }
   function board(R) {
     var s = stats(R), h = '<div class="teams">';
@@ -79,9 +92,11 @@
     var isOver = NET.now() > st.ends;
     if (isOver) h += '<div class="big-msg" style="font-size:22px;margin-top:14px">' + e(T.turnOver) + '</div>';
     if (isOver && (me === ex || R.isHost())) h += '<button class="btn" id="tb-next">' + e(T.next) + ' →</button>';
+    var flagged = fouls(R)[st.turn + ':' + cur.idx];
+    if (me === ex && flagged) h += '<div class="foulnote">' + e(R.t('foulBanner', { skip: T.skip })) + '</div>';
     if (me === ex) h += '<div class="acts"><button class="btn mid" data-tb="skip">' + e(T.skip) + '</button><button class="btn ok" data-tb="correct">' + e(T.correct) + '</button></div>';
     else if (myTeam === exTeam) h += '<div class="big-msg" style="margin-top:40px">' + e(T.guessHint) + '</div>';
-    else if (myTeam != null) h += '<div class="acts"><button class="btn no" data-tb="foul">' + e(T.foul) + '</button></div><div class="sub" style="margin-top:8px">' + e(T.watchHint) + '</div>';
+    else if (myTeam != null) h += '<div class="acts"><button class="btn no" data-tb="foul"' + (flagged ? ' disabled' : '') + '>' + e(flagged ? T.foulSent : T.foul) + '</button></div><div class="sub" style="margin-top:8px">' + e(T.watchHint) + '</div>';
     else h += '<div class="box"><p>' + e(T.waitNext) + '</p></div>';
     return h + board(R);
   }
@@ -95,6 +110,11 @@
       h += '<div class="box" style="border-color:' + TC[t.k] + '"><h3 style="color:' + TC[t.k] + '">' + e(teamName(R, t.k)) + '</h3><p><b style="font-size:30px">' + t.ok + '</b> ' + e(T.guessed) +
         ' · ' + t.skip + ' ' + e(T.skipped) + ' · ' + t.foul + ' ' + e(T.fouls) + '</p><div class="hint" style="font-style:normal">' + e(t.members.join(', ')) + '</div></div>';
     });
+    if (s.fouls.length) {
+      h += '<div class="box"><h3>' + e(T.foulList) + '</h3>';
+      s.fouls.forEach(function (f) { h += '<p><b>' + e(f.w) + '</b> · <span style="color:' + TC[f.k] + '">' + e(f.name) + '</span>' + (f.ok ? ' · <small>' + e(R.t('foulGuessed', { correct: T.correct })) + '</small>' : '') + '</p>'; });
+      h += '</div>';
+    }
     if (best) h += '<div class="box"><h3>' + e(T.bestPlayer) + '</h3><p><b>' + e((R.player(best) || {}).name) + '</b> · ' + s.byPlayer[best] + ' ' + e(T.guessed) + '</p></div>';
     if (R.isHost()) h += '<button class="btn" id="tb-new">' + e(T.newGame) + '</button>';
     return h;

@@ -118,3 +118,19 @@
 
 /* taboo: foul notice for the explainer */
 .foulnote{background:#FDECEC;border:1.5px solid #F6C4C5;color:#B0262B;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.4;font-weight:600;-webkit-animation:ctmix .3s ease-out;animation:ctmix .3s ease-out}
+
+/* spy */
+.sp-opts{display:-webkit-box;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-pack:center;justify-content:center;margin-top:8px}
+.sp-opts span{background:#EEF0F3;border-radius:999px;padding:5px 10px;margin:3px;font-size:14px;font-weight:600}
+.sp-chain{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:14px}
+.sp-who{font-weight:700;font-size:17px;text-align:center}
+.sp-q{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:17px;line-height:1.35;text-align:center}
+.sp-q small{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.sp-turn{background:#2E6BE6;color:#fff;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700;text-align:center}
+.sp-pick{display:-webkit-box;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+.sp-pick .btn{width:calc(50% - 8px);margin:4px;height:46px;font-size:15px}
+.sp-note{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600;line-height:1.4;text-align:center}
+.sp-caught{background:#E3F6EC;color:#16784A}
+.sp-notspy{background:#FDECEC;color:#B0262B}
+.sp-kept{background:var(--soft);color:var(--ink)}
+.secret .hint{font-size:12px;color:#7D8494;margin-top:10px}

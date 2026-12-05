@@ -12,6 +12,11 @@
       { key: 'time', label: 'time', vals: [60, 120, 180], def: 60, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } }
     ],
     contact: [],
+    spy: [
+      { key: 'spies', label: 'spies', vals: [1, 2, 3], def: 1, fmt: function (v) { return v; } },
+      { key: 'mode', label: 'spMode', vals: ['easy', 'list', 'team'], def: 'easy', fmt: function (v, T) { return T['spMode_' + v]; } },
+      { key: 'time', label: 'time', vals: [300, 480, 600], def: 480, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } }
+    ],
     thief: [
       { key: 'place', label: 'place', vals: ['office', 'plane', 'toi'], def: 'office', fmt: function (v, T) { return T['place_' + v]; } },
       { key: 'discuss', label: 'discuss', vals: [60, 120, 180, 300], def: 120, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } },
@@ -27,6 +32,7 @@
     $('t-taboo').textContent = T.taboo; $('t-taboo-sub').textContent = T.tabooSub;
     $('t-thief').textContent = T.thief; $('t-thief-sub').textContent = T.thiefSub;
     $('t-contact').textContent = T.contact; $('t-contact-sub').textContent = T.contactSub;
+    $('t-spy').textContent = T.spy; $('t-spy-sub').textContent = T.spySub;
     $('t-name').textContent = T.yourName; $('create').textContent = T.create;
     $('t-orjoin').textContent = T.orJoin; $('joinBtn').textContent = T.join;
     $('t-langhint').textContent = T.langHint; $('t-joinhint').textContent = T.joinHint;
@@ -46,12 +52,13 @@
     $('rules').innerHTML = rh + '</ol></details>';
     var h = '';
     OPTS[game].forEach(function (o) {
-      if (settings[o.key] == null) settings[o.key] = o.def;
+      if (o.vals.indexOf(settings[o.key]) < 0) settings[o.key] = o.def;   // games share some keys (time): keep only this game's values
       h += '<div class="lbl">' + T[o.label] + '</div><div class="seg">';
       o.vals.forEach(function (v) {
         h += '<button data-k="' + o.key + '" data-v="' + v + '" class="' + (settings[o.key] === v ? 'on' : '') + '">' + o.fmt(v, T) + '</button>';
       });
       h += '</div>';
+      if (game === 'spy' && o.key === 'mode') h += '<div class="lhint" style="text-align:left">' + SOZ_esc(T['spModeHint_' + settings.mode]) + '</div>';
     });
     el.innerHTML = h;
   }

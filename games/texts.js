@@ -290,3 +290,90 @@ window.THIEF = {
   TXT.ru.rulesTaboo[3] = 'Соперники видят ту же карточку. Если прозвучало запретное слово, они жмут «Нарушение»: у объясняющего появится уведомление, слово не засчитывается, и он сам жмёт «Пропуск».';
   TXT.en.rulesTaboo[3] = 'The other team sees the same card. If a taboo word is said, they tap “Foul”: the explainer gets a notice, the word won’t count, and he taps “Skip” himself.';
 })();
+
+/* «Шпион» (Spy) */
+(function () {
+  var add = {
+    ky: {
+      spy: 'Тыңчы', spySub: 'Ким тыңчы? Суроо берип, табыңыз',
+      spies: 'Тыңчылар', spMode: 'Режим', spMode_easy: 'Жөнөкөй', spMode_list: 'Тизме менен', spMode_team: 'Тыңчылар командасы',
+      spModeHint_easy: 'Тыңчы өзүнүн тыңчы экенин гана билет. Ролдор жок.',
+      spModeHint_list: 'Тыңчы 10 жердин тизмесин көрөт, алардын бири туура. Ролдор жок.',
+      spModeHint_team: 'Эң татаал: тыңчылар тизмени көрөт жана бири-бирин билишет. Ар кимдин ролу бар.',
+      spRules: ['Баарына бир жер (локация) берилет. Тыңчы жерди билбейт.', 'Колдонмо биринчи суроо берүүчүнү тандайт. Ал суроо берип, кимге суроо беришин тизмеден тандайт. Жооп берген оюнчу кийинкисин тандайт, бирок өзүнө суроо бергенди тандай албайт.', 'Жоопторуңуз менен жерди билериңизди көрсөтүңүз, бирок тыңчыга түз айтпаңыз.', 'Ар бир оюнчу раундда бир жолу бирөөнү айыптай алат. Таймер токтойт, баары «Ооба» же «Жок» басат. Көпчүлүк «Ооба» десе, колдонмо анын тыңчы же тыңчы эмес экенин көрсөтөт.', 'Тыңчы каалаган убакта ачылып, жерди үн чыгарып айтат. Калгандары «Тапты» же «Тапкан жок» басышат.', 'Убакыт бүткөндө жүргүзүүчү акыркы добуш берүүнү баштайт: баары тыңчыны тандайт.', 'Упайлар: тыңчы табылбаса 2, жерди тапса 4. Тыңчы кармалса, ар бир оюнчуга 1, аны айыптаганга 2.'],
+      spMinPlayers: 'Кеминде {n} оюнчу керек', spWaitRound: 'Кийинки раундду күтүңүз', spRound: 'Раунд {n}',
+      spMyCard: 'Менин карточкам', spTapCard: 'Басып, карточкаңызды көрүңүз', spHideHint: 'Карточка 5 секунддан кийин жабылат',
+      spLocation: 'Жер', spRole: 'Ролуңуз', spYouSpy: 'Сиз тыңчысыз', spYouSpyEasy: 'Жерди билбейсиз. Угуп, түшүнүүгө аракет кылыңыз.',
+      spYouSpyList: 'Жер ушул тизменин ичинде. Аны тапканга аракет кылыңыз:', spMates: 'Экинчи тыңчы:',
+      spAsks: '{name} суроо берет', spAsksTo: '{a} → {b}', spQIdea: 'Суроо идеясы', spChangeQ: 'Суроону алмаштыруу',
+      spWhoAsk: 'Кимден сурайсыз?', spYourAnswer: 'Сиздин кезегиңиз: жооп бериңиз', spAfterAnswer: 'Жооп бердиңизби? Эми кимден сурайсыз?',
+      spAccuse: 'Айыптоо', spAccuseWho: 'Кимди айыптайсыз?', spCancel: 'Артка', spAccUsed: 'Бул раундда айыптадыңыз',
+      spIamSpy: 'Мен тыңчымын: жерди айтам', spFinalBtn: 'Акыркы добуш берүүгө', spTimeUp: 'Убакыт бүттү. Даяр болгондо, жүргүзүүчү акыркы добуш берүүнү баштайт.',
+      spAccTitle: '{a} айыптайт: {b}. {b} — тыңчыбы?', spAccYou: 'Сизди айыптап жатышат. Актаныңыз!', spYes: 'Ооба', spNo: 'Жок',
+      spTally: 'Ооба: {y} · Жок: {n} · Күтүп жатабыз: {w}', spResolve: 'Жыйынтыктоо',
+      spCaught: 'Куттуктайбыз! {name} — тыңчы.', spNotSpy: '{name} тыңчы эмес. Тыңчы дагы эле арабызда.', spKept: 'Көпчүлүк макул эмес. Оюн уланат.',
+      spGuessTitle: '{name} — тыңчы! Ал жерди үн чыгарып айтат.', spGuessQ: 'Тапты беле?', spGuessYes: 'Тапты', spGuessNo: 'Тапкан жок', spGuessYou: 'Жерди үн чыгарып айтыңыз. Калгандары чечет.',
+      spFinalTitle: 'Акыркы добуш: ким тыңчы?', spFinalVoted: 'Сиздин добушуңуз: {name}',
+      spOut: 'Сиз кармалдыңыз. Раунддун аягын күтүңүз.',
+      spWinSpy: 'Тыңчылар жеңди!', spWinTeam: 'Оюнчулар жеңди!',
+      spHow_guess: '{name} жерди тапты.', spHow_wrongguess: '{name} жерди таба алган жок.', spHow_caught: 'Бардык тыңчылар кармалды.', spHow_final: 'Акыркы добуш тыңчыны тапты.', spHow_finalmiss: 'Акыркы добуш тыңчыны тапкан жок.',
+      spWasLoc: 'Жер:', spWereSpies: 'Тыңчылар:', spRoundPts: 'Бул раунддун упайлары', spTotal: 'Жалпы упайлар', spNextRound: 'Кийинки раунд', spEndGame: 'Оюнду бүтүрүү', spWaitHost: 'Жүргүзүүчүнү күтөбүз', spChampion: 'Эң көп упай: {name}',
+      spVoted: 'Добуш бергендер: {a} / {b}', spNeedMore: 'Оюнчулар аз. Тыңчылардын санын азайтыңыз же досторду чакырыңыз.'
+    },
+    ru: {
+      spy: 'Шпион', spySub: 'Кто шпион? Задавайте вопросы и найдите его',
+      spies: 'Шпионов', spMode: 'Режим', spMode_easy: 'Обычный', spMode_list: 'Со списком', spMode_team: 'Команда шпионов',
+      spModeHint_easy: 'Шпион знает только, что он шпион. Ролей нет.',
+      spModeHint_list: 'Шпион видит список из 10 локаций, одна из них правильная. Ролей нет.',
+      spModeHint_team: 'Самый сложный: шпионы видят список и знают друг друга. У каждого есть роль.',
+      spRules: ['Все получают одну и ту же локацию. Шпион её не знает.', 'Приложение выбирает, кто спрашивает первым. Он задаёт вопрос и выбирает из списка, кому. Ответивший выбирает следующего, но не того, кто спросил его.', 'Отвечайте так, чтобы свои поняли, что вы знаете локацию, а шпион не догадался.', 'Каждый может один раз за раунд обвинить игрока. Таймер встаёт на паузу, все жмут «Да» или «Нет». Если большинство «Да», приложение показывает, шпион он или нет.', 'Шпион в любой момент может раскрыться и назвать локацию вслух. Остальные жмут «Угадал» или «Не угадал».', 'Когда время вышло, ведущий начинает финальное голосование: каждый выбирает, кто шпион.', 'Очки: шпион, которого не нашли, — 2, угадал локацию — 4. Если шпиона поймали, каждый получает 1, а тот, кто его обвинил, — 2.'],
+      spMinPlayers: 'Нужно минимум {n} игроков', spWaitRound: 'Подождите следующего раунда', spRound: 'Раунд {n}',
+      spMyCard: 'Моя карточка', spTapCard: 'Нажмите, чтобы посмотреть карточку', spHideHint: 'Карточка закроется через 5 секунд',
+      spLocation: 'Локация', spRole: 'Ваша роль', spYouSpy: 'Вы шпион', spYouSpyEasy: 'Вы не знаете локацию. Слушайте и догадайтесь.',
+      spYouSpyList: 'Локация — одна из этих. Попробуйте угадать:', spMates: 'Второй шпион:',
+      spAsks: 'Спрашивает {name}', spAsksTo: '{a} → {b}', spQIdea: 'Идея вопроса', spChangeQ: 'Поменять вопрос',
+      spWhoAsk: 'Кого спросите?', spYourAnswer: 'Ваша очередь отвечать', spAfterAnswer: 'Ответили? Теперь кого спросите вы?',
+      spAccuse: 'Обвинить', spAccuseWho: 'Кого обвиняете?', spCancel: 'Назад', spAccUsed: 'Вы уже обвиняли в этом раунде',
+      spIamSpy: 'Я шпион: назову локацию', spFinalBtn: 'К финальному голосованию', spTimeUp: 'Время вышло. Когда будете готовы, ведущий начнёт финальное голосование.',
+      spAccTitle: '{a} обвиняет: {b}. {b} — шпион?', spAccYou: 'Вас обвиняют. Оправдывайтесь!', spYes: 'Да', spNo: 'Нет',
+      spTally: 'Да: {y} · Нет: {n} · Ждём: {w}', spResolve: 'Подвести итог',
+      spCaught: 'Поздравляем! {name} — шпион.', spNotSpy: '{name} не шпион. Шпион ещё среди нас.', spKept: 'Большинство против. Игра продолжается.',
+      spGuessTitle: '{name} — шпион! Он называет локацию вслух.', spGuessQ: 'Угадал?', spGuessYes: 'Угадал', spGuessNo: 'Не угадал', spGuessYou: 'Назовите локацию вслух. Остальные решат.',
+      spFinalTitle: 'Финальное голосование: кто шпион?', spFinalVoted: 'Ваш голос: {name}',
+      spOut: 'Вас поймали. Дождитесь конца раунда.',
+      spWinSpy: 'Шпионы победили!', spWinTeam: 'Игроки победили!',
+      spHow_guess: '{name} угадал локацию.', spHow_wrongguess: '{name} не угадал локацию.', spHow_caught: 'Все шпионы пойманы.', spHow_final: 'Финальное голосование нашло шпиона.', spHow_finalmiss: 'Финальное голосование не нашло шпиона.',
+      spWasLoc: 'Локация:', spWereSpies: 'Шпионы:', spRoundPts: 'Очки за раунд', spTotal: 'Общий счёт', spNextRound: 'Следующий раунд', spEndGame: 'Закончить игру', spWaitHost: 'Ждём ведущего', spChampion: 'Больше всех очков: {name}',
+      spVoted: 'Проголосовали: {a} из {b}', spNeedMore: 'Мало игроков. Уменьшите число шпионов или позовите друзей.'
+    },
+    en: {
+      spy: 'Spy', spySub: 'Who is the spy? Ask questions and find out',
+      spies: 'Spies', spMode: 'Mode', spMode_easy: 'Classic', spMode_list: 'With a list', spMode_team: 'Spy team',
+      spModeHint_easy: 'The spy only knows they are the spy. No roles.',
+      spModeHint_list: 'The spy sees a list of 10 locations; one of them is right. No roles.',
+      spModeHint_team: 'The hardest: spies see the list and know each other. Everyone has a role.',
+      spRules: ['Everyone gets the same location. The spy doesn’t know it.', 'The app picks who asks first. They ask a question and choose who answers from the list. The person who answered chooses the next one, but not the person who just asked them.', 'Answer so your team can tell you know the place, but the spy can’t guess it.', 'Once per round, anyone can accuse a player. The timer pauses and everyone taps “Yes” or “No”. If most say “Yes”, the app shows whether they are the spy.', 'At any time the spy can reveal themselves and say the location out loud. Everyone else taps “Got it” or “Wrong”.', 'When time is up, the host starts the final vote: everyone picks the spy.', 'Points: a spy who isn’t found gets 2, a spy who guesses the location gets 4. If the spy is caught, everyone gets 1 and the accuser gets 2.'],
+      spMinPlayers: 'At least {n} players needed', spWaitRound: 'Please wait for the next round', spRound: 'Round {n}',
+      spMyCard: 'My card', spTapCard: 'Tap to see your card', spHideHint: 'The card closes in 5 seconds',
+      spLocation: 'Location', spRole: 'Your role', spYouSpy: 'You are the spy', spYouSpyEasy: 'You don’t know the location. Listen and work it out.',
+      spYouSpyList: 'The location is one of these. Try to guess it:', spMates: 'The other spy:',
+      spAsks: '{name} is asking', spAsksTo: '{a} → {b}', spQIdea: 'Question idea', spChangeQ: 'Change the question',
+      spWhoAsk: 'Who will you ask?', spYourAnswer: 'Your turn to answer', spAfterAnswer: 'Answered? Now who will you ask?',
+      spAccuse: 'Accuse', spAccuseWho: 'Who do you accuse?', spCancel: 'Back', spAccUsed: 'You already accused someone this round',
+      spIamSpy: 'I’m the spy: I’ll name the place', spFinalBtn: 'Start the final vote', spTimeUp: 'Time is up. When you are ready, the host starts the final vote.',
+      spAccTitle: '{a} accuses {b}. Is {b} the spy?', spAccYou: 'You are accused. Defend yourself!', spYes: 'Yes', spNo: 'No',
+      spTally: 'Yes: {y} · No: {n} · Waiting: {w}', spResolve: 'Count the votes',
+      spCaught: 'Well done! {name} is a spy.', spNotSpy: '{name} is not a spy. The spy is still among us.', spKept: 'Most people said no. The game goes on.',
+      spGuessTitle: '{name} is a spy! They say the location out loud.', spGuessQ: 'Did they get it?', spGuessYes: 'Got it', spGuessNo: 'Wrong', spGuessYou: 'Say the location out loud. The others will decide.',
+      spFinalTitle: 'Final vote: who is the spy?', spFinalVoted: 'Your vote: {name}',
+      spOut: 'You were caught. Wait for the end of the round.',
+      spWinSpy: 'The spies win!', spWinTeam: 'The players win!',
+      spHow_guess: '{name} guessed the location.', spHow_wrongguess: '{name} guessed the wrong location.', spHow_caught: 'All spies were caught.', spHow_final: 'The final vote found the spy.', spHow_finalmiss: 'The final vote missed the spy.',
+      spWasLoc: 'Location:', spWereSpies: 'Spies:', spRoundPts: 'Points this round', spTotal: 'Total score', spNextRound: 'Next round', spEndGame: 'End the game', spWaitHost: 'Waiting for the host', spChampion: 'Most points: {name}',
+      spVoted: 'Voted: {a} of {b}', spNeedMore: 'Not enough players. Choose fewer spies or invite friends.'
+    }
+  };
+  for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
+  var prev = window.GAME_RULES;
+  window.GAME_RULES = function (T, game) { return game === 'spy' ? T.spRules : prev(T, game); };
+})();

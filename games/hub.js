@@ -12,6 +12,10 @@
       { key: 'time', label: 'time', vals: [60, 120, 180], def: 60, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } }
     ],
     contact: [],
+    tod: [
+      { key: 'level', label: 'level', vals: ['easy', 'mid', 'hard'], def: 'easy', fmt: function (v, T) { return T['lv_' + v]; } },
+      { key: 'order', label: 'order', vals: ['rand', 'pick'], def: 'rand', fmt: function (v, T) { return T['ord_' + v]; } }
+    ],
     spy: [
       { key: 'spies', label: 'spies', vals: [1, 2, 3], def: 1, fmt: function (v) { return v; } },
       { key: 'mode', label: 'spMode', vals: ['easy', 'list', 'team'], def: 'easy', fmt: function (v, T) { return T['spMode_' + v]; } },
@@ -33,6 +37,7 @@
     $('t-thief').textContent = T.thief; $('t-thief-sub').textContent = T.thiefSub;
     $('t-contact').textContent = T.contact; $('t-contact-sub').textContent = T.contactSub;
     $('t-spy').textContent = T.spy; $('t-spy-sub').textContent = T.spySub;
+    $('t-tod').textContent = T.tod; $('t-tod-sub').textContent = T.todSub;
     $('t-name').textContent = T.yourName; $('create').textContent = T.create;
     $('t-orjoin').textContent = T.orJoin; $('joinBtn').textContent = T.join;
     $('t-langhint').textContent = T.langHint; $('t-joinhint').textContent = T.joinHint;
@@ -59,6 +64,7 @@
       });
       h += '</div>';
       if (game === 'spy' && o.key === 'mode') h += '<div class="lhint" style="text-align:left">' + SOZ_esc(T['spModeHint_' + settings.mode]) + '</div>';
+      if (game === 'tod' && o.key === 'order') h += '<div class="lhint" style="text-align:left">' + SOZ_esc(T['ordHint_' + settings.order]) + '</div>';
     });
     el.innerHTML = h;
   }

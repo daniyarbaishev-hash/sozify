@@ -377,3 +377,60 @@ window.THIEF = {
   var prev = window.GAME_RULES;
   window.GAME_RULES = function (T, game) { return game === 'spy' ? T.spRules : prev(T, game); };
 })();
+
+/* «Правда или действие» (Truth or Dare) */
+(function () {
+  var add = {
+    ky: {
+      tod: 'Чындык же тапшырма', todSub: 'Чынын айт же тапшырманы аткар · 3 деңгээл',
+      level: 'Деңгээл', lv_easy: 'Жөнөкөй', lv_mid: 'Орто', lv_hard: 'Татаал',
+      order: 'Кезек', ord_rand: 'Кокустан', ord_pick: 'Оюнчу тандайт',
+      ordHint_rand: 'Колдонмо кийинки оюнчуну кокустан тандайт. Баары жооп бермейинче эч ким кайталанбайт.',
+      ordHint_pick: 'Жооп берген оюнчу кийинкисин өзү тандайт. Жооп бергендерди баары жооп бермейинче тандоого болбойт.',
+      todRules: ['Ар ким жынысын белгилейт: айрым тапшырмалар ушуга жараша болот.', 'Оюн оюнчуну тандайт: кокустан же мурунку оюнчу тандайт. Ал «Чындык» же «Тапшырма» басат.', 'Суроо же тапшырма баарынын телефонунда чыгат. Түшүнүксүз болсо, карточкадагы «?» басыңыз: ал жерде котормосу бар.', 'Чындык: суроого чынын айтуу. Тапшырма: аны аткаруу. Ар бир кезекте карточканы бир жолу алмаштырса болот.', 'Баары жооп бергенде жаңы айлампа башталат.', 'Өтө жеке суроодон же тапшырмадан баш тартса болот. Бири-бирибизди сыйлап ойнойбуз.'],
+      todGender: 'Жынысыңыз', todM: 'Эркек', todF: 'Аял', todGenderNeed: 'Жынысыңызды тандаңыз',
+      todTruth: 'Чындык', todDare: 'Тапшырма',
+      todYourTurn: 'Сиздин кезегиңиз! Тандаңыз:', todChoosing: '{name} тандап жатат…', todTurnOf: 'Кезек: {name}',
+      todDone: 'Аткарылды ✓', todSwap: 'Башка карточка',
+      todPickNext: 'Кийинки ким? Тандаңыз:', todPicking: '{name} кийинки оюнчуну тандап жатат…',
+      todNewCircle: 'Баары жооп берди. Жаңы айлампа!', todCircle: 'Айлампа {n} · {a} / {b}',
+      todOffline: '{name} байланышта жок. Ал үчүн басыңыз же өткөрүңүз:', todSkipPlayer: 'Бул оюнчуну өткөрүү',
+      todTrans: 'Котормо', todWent: 'жооп берди', todLevelIs: 'Деңгээл: {l} · Кезек: {o}'
+    },
+    ru: {
+      tod: 'Правда или действие', todSub: 'Ответь честно или выполни задание · 3 уровня',
+      level: 'Уровень', lv_easy: 'Простой', lv_mid: 'Средний', lv_hard: 'Продвинутый',
+      order: 'Очередь', ord_rand: 'Случайно', ord_pick: 'Игрок выбирает',
+      ordHint_rand: 'Приложение само выбирает следующего. Пока не сходят все, никто не повторяется.',
+      ordHint_pick: 'Ответивший сам выбирает следующего. Тех, кто уже ходил, выбрать нельзя, пока не сходят все.',
+      todRules: ['Каждый указывает пол: от него зависят некоторые задания.', 'Игра выбирает игрока: случайно или его выбирает предыдущий. Он жмёт «Правда» или «Действие».', 'Вопрос или задание появляется у всех на телефонах. Непонятно? Нажмите «?» на карточке: там перевод.', 'Правда: честно ответить на вопрос. Действие: выполнить задание. За ход карточку можно один раз заменить.', 'Когда сходили все, начинается новый круг.', 'От слишком личного вопроса или задания можно отказаться. Играем по-доброму.'],
+      todGender: 'Ваш пол', todM: 'Мужской', todF: 'Женский', todGenderNeed: 'Выберите свой пол',
+      todTruth: 'Правда', todDare: 'Действие',
+      todYourTurn: 'Ваш ход! Выберите:', todChoosing: '{name} выбирает…', todTurnOf: 'Ходит: {name}',
+      todDone: 'Готово ✓', todSwap: 'Другая карточка',
+      todPickNext: 'Кто следующий? Выберите:', todPicking: '{name} выбирает следующего игрока…',
+      todNewCircle: 'Все сходили. Новый круг!', todCircle: 'Круг {n} · {a} из {b}',
+      todOffline: '{name} не в сети. Нажмите за него или пропустите:', todSkipPlayer: 'Пропустить игрока',
+      todTrans: 'Перевод', todWent: 'сходил', todLevelIs: 'Уровень: {l} · Очередь: {o}'
+    },
+    en: {
+      tod: 'Truth or Dare', todSub: 'Answer honestly or take the dare · 3 levels',
+      level: 'Level', lv_easy: 'Easy', lv_mid: 'Medium', lv_hard: 'Hard',
+      order: 'Turns', ord_rand: 'Random', ord_pick: 'Player picks',
+      ordHint_rand: 'The app picks the next player at random. Nobody goes twice until everyone has had a turn.',
+      ordHint_pick: 'The player who just went picks the next one. You can’t pick someone who already went until everyone has had a turn.',
+      todRules: ['Everyone sets their gender: some dares depend on it.', 'The game picks a player: at random, or the previous player picks. They tap “Truth” or “Dare”.', 'The question or dare shows up on everyone’s phone. Not clear? Tap “?” on the card to see a translation.', 'Truth: answer honestly. Dare: do it. You can swap the card once per turn.', 'When everyone has gone, a new round starts.', 'Anyone can pass on a question or dare that feels too personal. Play kind.'],
+      todGender: 'Your gender', todM: 'Male', todF: 'Female', todGenderNeed: 'Choose your gender',
+      todTruth: 'Truth', todDare: 'Dare',
+      todYourTurn: 'Your turn! Choose:', todChoosing: '{name} is choosing…', todTurnOf: '{name}’s turn',
+      todDone: 'Done ✓', todSwap: 'Another card',
+      todPickNext: 'Who’s next? Pick:', todPicking: '{name} is picking the next player…',
+      todNewCircle: 'Everyone has gone. New round!', todCircle: 'Round {n} · {a} / {b}',
+      todOffline: '{name} is offline. Tap for them or skip:', todSkipPlayer: 'Skip this player',
+      todTrans: 'Translation', todWent: 'went', todLevelIs: 'Level: {l} · Turns: {o}'
+    }
+  };
+  for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
+  var prev = window.GAME_RULES;
+  window.GAME_RULES = function (T, game) { return game === 'tod' ? T.todRules : prev(T, game); };
+})();

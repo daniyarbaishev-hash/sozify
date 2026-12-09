@@ -1,6 +1,8 @@
 /* Sözify card deck. Reads the cards from the file in <body data-src="...">.
    Tap the card: next card (shuffle + flip). Back button: previous cards, all the way to the first.
    Phrase cards ("en" in the data): first tap opens the Russian meaning, next tap goes on.
+   Word cards ("ky" in the data) and topic cards with translations have a «?» button: it opens the translation.
+   A newcomer whose phone speaks another language sees small translations under the buttons ("uiTr" in the data).
    ES5 on purpose, so it runs on old iPhones. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -24,6 +26,15 @@
     front.style.fontSize = Math.max(15, Math.min(24, cw * 0.072)) + 'px';
   }
 
+  // a line in the page language plus, for other phones, a small translation under it
+  function uiHtml(key) {
+    var tr = DATA.uiTr ? SOZ.trFor({ ru: (DATA.uiTr.ru || {})[key], en: (DATA.uiTr.en || {})[key], ky: (DATA.uiTr.ky || {})[key] }, [DATA.lang || 'ky']) : '';
+    return SOZ.esc(UI[key] || '') + (tr ? '<small class="tr">' + SOZ.esc(tr) + '</small>' : '');
+  }
+  function rubTr(r) { var t = SOZ.trFor({ ru: r.ru, en: r.en, ky: r.ky }, [DATA.lang || 'ky']); return t && t !== r.name ? '<small class="tr">' + SOZ.esc(t) + '</small>' : ''; }
+  // Real Talk phrase: English text with a meaning under it (topic and word cards have their own «q» / «ky»)
+  function isPhrase(c) { return c.en && !c.q && !c.ky; }
+
   function chipsUI() {
     var b = document.querySelectorAll('.chip');
     for (var i = 0; i < b.length; i++) {
@@ -35,17 +46,15 @@
     var h = '';
     for (var i = 0; i < DATA.rubrics.length; i++) {
       var r = DATA.rubrics[i];
-      h += '<button class="chip" data-r="' + r.id + '" style="--c:' + r.color + ';--cd:' + r.dark + '"><i></i><span></span></button>';
+      h += '<button class="chip" data-r="' + r.id + '" style="--c:' + r.color + ';--cd:' + r.dark + '"><i></i><span class="chs"><span>' + SOZ.esc(r.name) + '</span>' + rubTr(r) + '</span></button>';
     }
     var el = $('chips'); el.innerHTML = h;
     // a small hint under the categories until the first tap on one of them
     var seenHint = true; try { seenHint = !!localStorage.getItem('soz-chiphint'); } catch (x) {}
     if (UI.chips && !seenHint && DATA.rubrics.length > 1) {
-      var hint = document.createElement('div'); hint.className = 'chiphint'; hint.id = 'chiphint'; hint.textContent = UI.chips;
+      var hint = document.createElement('div'); hint.className = 'chiphint'; hint.id = 'chiphint'; hint.innerHTML = uiHtml('chips');
       el.parentNode.insertBefore(hint, el.nextSibling);
     }
-    var spans = el.querySelectorAll('span');
-    for (var j = 0; j < spans.length; j++) spans[j].textContent = DATA.rubrics[j].name;
     el.addEventListener('click', function (e) {
       var b = e.target; while (b && b !== el && !b.getAttribute('data-r')) b = b.parentNode;
       if (!b || b === el) return;
@@ -63,7 +72,7 @@
   function setFront(i) {
     var c = DATA.cards[i], r = RUB[c.rubric];
     opened = false;
-    if (c.en) {
+    if (isPhrase(c)) {
       front.className = 'c front ph';
       front.style.setProperty('--rc', r.color);
       front.innerHTML = '<div class="ph-top"><i></i><span></span></div><div class="ph-q"></div>' +
@@ -76,6 +85,17 @@
       var n = c.en.length; front.querySelector('.ph-q').style.fontSize = (n > 26 ? 1.25 : n > 18 ? 1.38 : 1.5) + 'em';
       return;
     }
+    if (c.ky) {                                       // a Kyrgyz word: the word, an example, «?» for the meaning
+      front.className = 'c front wd';
+      front.style.setProperty('--rc', r.color);
+      front.innerHTML = '<div class="ph-top"><i></i><span></span></div><button class="cq" aria-label="?">?</button>' +
+        '<div class="wd-w"></div><div class="wd-ex"></div><div class="wd-hint">' + uiHtml('q') + '</div>';
+      front.querySelector('.ph-top span').textContent = r.name;
+      var w = front.querySelector('.wd-w'); w.textContent = c.ky;
+      w.style.fontSize = (c.ky.length > 13 ? 1.45 : c.ky.length > 9 ? 1.8 : 2.2) + 'em';
+      front.querySelector('.wd-ex').textContent = c.ex || '';
+      return;
+    }
     if (c.img) {
       front.className = 'c front img';
       front.innerHTML = '<img alt="">'; var im = front.querySelector('img');
@@ -83,7 +103,8 @@
     }
     front.className = 'c front';
     front.style.setProperty('--rc', r.color);
-    front.innerHTML = '<div class="art">' + SOZ.art(String(c.art || 3), r.color) + '</div><div class="q"></div><div class="tag"><i></i><span></span></div>';
+    front.innerHTML = (c.ru || c.en || c.ky ? '<button class="cq" aria-label="?">?</button>' : '') +
+      '<div class="art">' + SOZ.art(String(c.art || 3), r.color) + '</div><div class="q"></div><div class="tag"><i></i><span></span></div>';
     var q = front.querySelector('.q'); q.textContent = c.q;
     front.querySelector('.tag span').textContent = r.name;
     var L = c.q.length; q.style.fontSize = (L > 50 ? 0.86 : L > 38 ? 0.93 : 1) + 'em';
@@ -105,9 +126,13 @@
     later(ms, function () { fl.style.visibility = 'hidden'; fl.className = 'fl'; later(30, function () { fl.style.visibility = ''; then(); }); });
   }
 
-  function next() {
+  function next(e) {
+    if (e && e.target && e.target.className === 'cq') {     // «?» on the card: translation, the card stays
+      if (shown) { var c = DATA.cards[hist[pos]]; if (c.ky) SOZ.wordPop(c, RUB[c.rubric].name); else SOZ.topicPop(c, DATA.lang); }
+      return;
+    }
     if (busy) return;
-    if (shown && !opened && DATA.cards[hist[pos]].en) {
+    if (shown && !opened && isPhrase(DATA.cards[hist[pos]])) {
       opened = true; front.className = 'c front ph open';
       front.querySelector('.ph-q').style.fontSize = ''; return;
     }
@@ -133,7 +158,7 @@
     } catch (e) {}
     buildChips(); chipsUI(); rebuild();
     if (data.rubrics.length < 2) $('chips').style.display = 'none';
-    info.textContent = UI.tap;
+    info.innerHTML = uiHtml('tap');
     backBtn.setAttribute('aria-label', UI.back);
     $('stage').addEventListener('click', next);
     backBtn.addEventListener('click', function (e) { e.stopPropagation(); prev(); });

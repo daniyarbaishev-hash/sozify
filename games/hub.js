@@ -12,6 +12,7 @@
       { key: 'time', label: 'time', vals: [60, 120, 180], def: 60, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } }
     ],
     contact: [],
+    soz: [],
     tod: [
       { key: 'level', label: 'level', vals: ['easy', 'mid', 'hard'], def: 'easy', fmt: function (v, T) { return T['lv_' + v]; } },
       { key: 'order', label: 'order', vals: ['rand', 'pick'], def: 'rand', fmt: function (v, T) { return T['ord_' + v]; } }
@@ -38,6 +39,7 @@
     $('t-contact').textContent = T.contact; $('t-contact-sub').textContent = T.contactSub;
     $('t-spy').textContent = T.spy; $('t-spy-sub').textContent = T.spySub;
     $('t-tod').textContent = T.tod; $('t-tod-sub').textContent = T.todSub;
+    $('t-soz').textContent = T.soz; $('t-soz-sub').textContent = T.sozSub;
     $('t-name').textContent = T.yourName; $('create').textContent = T.create;
     $('t-orjoin').textContent = T.orJoin; $('joinBtn').textContent = T.join;
     $('t-langhint').textContent = T.langHint; $('t-joinhint').textContent = T.joinHint;
@@ -98,5 +100,9 @@
     if (c.length === 4) location.href = 'room/?r=' + c; else $('code').focus();
   });
 
+  // ?g=soz in the address (e.g. the «Бөлмө» button on the words page) opens that game right away
+  var pre = (location.search.match(/[?&]g=([a-z]+)/) || [])[1];
+  if (pre && OPTS[pre]) game = pre;
   text();
+  if (game) setTimeout(function () { $('setup').scrollIntoView({ block: 'start' }); }, 80);
 })();

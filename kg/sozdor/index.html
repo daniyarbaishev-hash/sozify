@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ky"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F1EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13161C" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/favicon.png"><meta name="apple-mobile-web-app-title" content="Sözify">
+<title>Сөздөр · Sözify</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-src="../../data/kg-words.json">
+<div class="app">
+ <div class="top">
+  <div class="bar"><a class="ib back" href="../" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a><span data-wm></span><span class="grow"></span><a class="pillbtn" href="../../games/?g=soz" aria-label="Бөлмө · Room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c2.4.2 4 1.8 4.5 4.6"/></svg>Бөлмө</a>
+   <button class="ib" data-qr="Сканерлеңиз" aria-label="QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20v1M20 14h1"/></svg></button></div>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="stage" id="stage">
+  <div class="deck" id="deck">
+   <div class="c cback s4"><span data-wm></span></div><div class="c cback s3"><span data-wm></span></div>
+   <div class="c cback s2"><span data-wm></span></div><div class="c cback s1"><span data-wm></span></div>
+   <div class="fl" id="fl"><div class="c cback"><span data-wm></span></div><div class="c front" id="front"></div></div>
+  </div>
+  <div class="foot"><button class="ib" id="prev" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg></button><div class="info" id="info"></div><span class="sp"></span></div>
+ </div>
+</div>
+<script src="../../assets/qrcode.js"></script><script src="../../assets/art.js"></script><script src="../../assets/common.js"></script><script src="../../assets/deck.js"></script>
+</body></html>

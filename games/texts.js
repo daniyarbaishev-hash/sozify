@@ -434,3 +434,32 @@ window.THIEF = {
   var prev = window.GAME_RULES;
   window.GAME_RULES = function (T, game) { return game === 'tod' ? T.todRules : prev(T, game); };
 })();
+/* «Сүйлөм түз» (Make a sentence): a Kyrgyz word for everyone, each player writes a sentence with it */
+(function () {
+  var add = {
+    ky: {
+      soz: 'Сүйлөм түз', sozSub: 'Кыргыз сөзү менен сүйлөм түзүп, досторуңдукун оку',
+      szRules: ['Алып баруучу кыргыз сөзүн ачат. Ал баарынын телефонунда чыгат.', 'Сөз түшүнүксүз болсо, «?» басыңыз: котормосу жана мисал бар.', 'Ушул сөз менен өз сүйлөмүңүздү жазып, жөнөтүңүз.', 'Бардык сүйлөмдөр баарынын телефонунда чыгат. Үнүңүз менен окуп, талкуулаңыз.', 'Баары даяр болгондо алып баруучу кийинки сөздү ачат.'],
+      szFirst: 'Биринчи сөздү ачуу', szNext: 'Кийинки сөз', szWrite: 'Ушул сөз менен сүйлөм жазыңыз', szPh: 'Сүйлөмүңүз…',
+      szSend: 'Жөнөтүү', szList: 'Сүйлөмдөр', szNone: 'Азырынча сүйлөм жок. Биринчи болуңуз!', szShort: 'Сүйлөм өтө кыска',
+      szQ: '«?» басыңыз: котормосу жана мисал', szWord: '{n}-сөз', szLoad: 'Сөздөр жүктөлүүдө…'
+    },
+    ru: {
+      soz: 'Составь предложение', sozSub: 'Придумай предложение с кыргызским словом и читай, что написали друзья',
+      szRules: ['Ведущий открывает кыргызское слово. Оно появляется у всех на телефонах.', 'Не знаете слово? Нажмите «?»: там перевод и пример.', 'Напишите своё предложение с этим словом и отправьте.', 'Все предложения видят все. Читайте их вслух и обсуждайте.', 'Когда все готовы, ведущий открывает следующее слово.'],
+      szFirst: 'Открыть первое слово', szNext: 'Следующее слово', szWrite: 'Напишите предложение с этим словом', szPh: 'Ваше предложение…',
+      szSend: 'Отправить', szList: 'Предложения', szNone: 'Пока нет предложений. Будьте первым!', szShort: 'Слишком коротко',
+      szQ: 'Нажмите «?»: перевод и пример', szWord: 'Слово {n}', szLoad: 'Загружаем слова…'
+    },
+    en: {
+      soz: 'Make a sentence', sozSub: 'Use a Kyrgyz word in a sentence and read what your friends wrote',
+      szRules: ['The host opens a Kyrgyz word. It shows on everyone’s phone.', 'Don’t know the word? Tap “?” for the translation and an example.', 'Write your own sentence with this word and send it.', 'Everyone sees all the sentences. Read them out and talk about them.', 'When everyone is ready, the host opens the next word.'],
+      szFirst: 'Open the first word', szNext: 'Next word', szWrite: 'Write a sentence with this word', szPh: 'Your sentence…',
+      szSend: 'Send', szList: 'Sentences', szNone: 'No sentences yet. Be the first!', szShort: 'Too short',
+      szQ: 'Tap “?” for the translation and an example', szWord: 'Word {n}', szLoad: 'Loading words…'
+    }
+  };
+  for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];
+  var prev = window.GAME_RULES;
+  window.GAME_RULES = function (T, game) { return game === 'soz' ? T.szRules : prev(T, game); };
+})();

@@ -112,8 +112,97 @@
     }
   }
 
+  /* ---------- the phone's language ----------
+     ky, ru or en. Neighbours who usually read Russian get Russian, everyone else English.
+     ?hl=ru in the address shows the page as a phone in that language would (for testing). */
+  SOZ.dev = function () {
+    var m = location.search.match(/[?&]hl=(ky|ru|en)/); if (m) return m[1];
+    var l = ((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
+    if (l === 'ky' || l === 'ru' || l === 'en') return l;
+    return /^(kk|uz|tg|tk|uk|be|az|hy|ka)$/.test(l) ? 'ru' : 'en';
+  };
+  // languages the page is written in: <html lang="ky"> or <html lang="ky" data-pl="ky en"> on the home page
+  function pageLangs() {
+    var h = document.documentElement;
+    return (h.getAttribute('data-pl') || h.getAttribute('lang') || 'en').split(' ');
+  }
+  // a small, quiet translation for newcomers, only if the phone speaks another language
+  SOZ.trFor = function (texts, pl) {
+    var d = SOZ.dev(); pl = pl || pageLangs();
+    if (!texts || pl.indexOf(d) >= 0) return '';
+    return texts[d] || '';
+  };
+  SOZ.trHtml = function (texts, pl) {
+    var t = SOZ.trFor(texts, pl);
+    return t ? '<small class="tr">' + esc(t) + '</small>' : '';
+  };
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  SOZ.esc = esc;
+  // <span data-ru="..." data-en="..."> gets the line in the phone's language added under it
+  function fillTr() {
+    var els = document.querySelectorAll('[data-ru],[data-en],[data-ky]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      el.insertAdjacentHTML('beforeend', SOZ.trHtml({ ru: el.getAttribute('data-ru'), en: el.getAttribute('data-en'), ky: el.getAttribute('data-ky') }));
+    }
+  }
+
+  /* ---------- «?» pop-up: translations in tabs ----------
+     o.head: the word or question; o.sub: small line under it; o.tabs: [{k:'ru', rows:[{l:label, t:text, c:'big'|'ex'|'ext'}]}].
+     Opens on the tab of the phone's language, or the one chosen last time. */
+  var LNAME = { ru: 'Русский', en: 'English', ky: 'Кыргызча' };
+  SOZ.pop = function (o) {
+    var ov = document.getElementById('soz-pop');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'soz-pop'; ov.className = 'ov'; document.body.appendChild(ov);
+      ov.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var t = e.target, k = t.getAttribute && t.getAttribute('data-mtab');
+        if (k) { try { localStorage.setItem('soz-mtab', k); } catch (x) {} draw(k); return; }
+        if (t === ov || (t.getAttribute && t.getAttribute('data-mclose'))) ov.className = 'ov';
+      });
+    }
+    function draw(k) {
+      var tab = null, i;
+      for (i = 0; i < o.tabs.length; i++) if (o.tabs[i].k === k) tab = o.tabs[i];
+      if (!tab) tab = o.tabs[0];
+      var h = '<div class="mean"><button class="mx" data-mclose="1" aria-label="Close">×</button>' +
+        (o.sub ? '<div class="msub">' + esc(o.sub) + '</div>' : '') + '<div class="mhead">' + esc(o.head) + '</div>';
+      if (o.tabs.length > 1) {
+        h += '<div class="mtabs">';
+        for (i = 0; i < o.tabs.length; i++) h += '<button data-mtab="' + o.tabs[i].k + '" class="' + (o.tabs[i] === tab ? 'on' : '') + '">' + LNAME[o.tabs[i].k] + '</button>';
+        h += '</div>';
+      }
+      h += '<div class="mbody">';
+      for (i = 0; i < tab.rows.length; i++) {
+        var r = tab.rows[i]; if (!r.t) continue;
+        h += (r.l ? '<div class="mlbl">' + esc(r.l) + '</div>' : '') + '<p class="m-' + (r.c || 'txt') + '">' + esc(r.t) + '</p>';
+      }
+      ov.innerHTML = h + '</div></div>';
+    }
+    var want = null; try { want = localStorage.getItem('soz-mtab'); } catch (x) {}
+    var has = function (k) { for (var j = 0; j < o.tabs.length; j++) if (o.tabs[j].k === k) return true; return false; };
+    var dev = SOZ.dev();
+    draw(has(dev) ? dev : has(want) ? want : o.tabs[0].k);
+    ov.className = 'ov on';
+  };
+  // a word card from data/kg-words.json
+  var WL = { ru: { m: 'Пояснение', ex: 'Пример' }, en: { m: 'Note', ex: 'Example' } };
+  SOZ.wordPop = function (c, rubric) {
+    SOZ.pop({ head: c.ky, sub: rubric, tabs: [
+      { k: 'ru', rows: [{ t: c.ru, c: 'big' }, { l: WL.ru.m, t: c.note }, { l: WL.ru.ex, t: c.ex, c: 'ex' }, { t: c.exRu, c: 'ext' }] },
+      { k: 'en', rows: [{ t: c.en, c: 'big' }, { l: WL.en.m, t: c.noteEn }, { l: WL.en.ex, t: c.ex, c: 'ex' }, { t: c.exEn, c: 'ext' }] }
+    ] });
+  };
+  // a topic card: the question in the other languages
+  SOZ.topicPop = function (c, pageLang) {
+    var tabs = [], ls = ['ru', 'en', 'ky'];
+    for (var i = 0; i < ls.length; i++) if (ls[i] !== pageLang && c[ls[i]]) tabs.push({ k: ls[i], rows: [{ t: c[ls[i]], c: 'big' }] });
+    if (tabs.length) SOZ.pop({ head: c.q, tabs: tabs });
+  };
+
   document.addEventListener('DOMContentLoaded', function () {
-    fillWordmarks(); fillRealTalk(); fillArts();
+    fillWordmarks(); fillRealTalk(); fillArts(); fillTr();
     var b = document.querySelectorAll('[data-qr]');
     for (var i = 0; i < b.length; i++) b[i].addEventListener('click', function (e) {
       e.stopPropagation(); openQr(this.getAttribute('data-qr'), this.getAttribute('data-qr-url'), this.getAttribute('data-qr-hint'));

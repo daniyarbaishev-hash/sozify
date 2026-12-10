@@ -151,39 +151,41 @@
      o.head: the word or question; o.sub: small line under it; o.tabs: [{k:'ru', rows:[{l:label, t:text, c:'big'|'ex'|'ext'}]}].
      Opens on the tab of the phone's language, or the one chosen last time. */
   var LNAME = { ru: 'Русский', en: 'English', ky: 'Кыргызча' };
+  var popNow = null;                     // what the pop-up shows now: the tabs always redraw this one
+  function popDraw(ov, k) {
+    var o = popNow, tab = null, i;
+    for (i = 0; i < o.tabs.length; i++) if (o.tabs[i].k === k) tab = o.tabs[i];
+    if (!tab) tab = o.tabs[0];
+    var h = '<div class="mean"><button class="mx" data-mclose="1" aria-label="Close">×</button>' +
+      (o.sub ? '<div class="msub">' + esc(o.sub) + '</div>' : '') + '<div class="mhead">' + esc(o.head) + '</div>';
+    if (o.tabs.length > 1) {
+      h += '<div class="mtabs">';
+      for (i = 0; i < o.tabs.length; i++) h += '<button data-mtab="' + o.tabs[i].k + '" class="' + (o.tabs[i] === tab ? 'on' : '') + '">' + LNAME[o.tabs[i].k] + '</button>';
+      h += '</div>';
+    }
+    h += '<div class="mbody">';
+    for (i = 0; i < tab.rows.length; i++) {
+      var r = tab.rows[i]; if (!r.t) continue;
+      h += (r.l ? '<div class="mlbl">' + esc(r.l) + '</div>' : '') + '<p class="m-' + (r.c || 'txt') + '">' + esc(r.t) + '</p>';
+    }
+    ov.innerHTML = h + '</div></div>';
+  }
   SOZ.pop = function (o) {
+    popNow = o;
     var ov = document.getElementById('soz-pop');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'soz-pop'; ov.className = 'ov'; document.body.appendChild(ov);
       ov.addEventListener('click', function (e) {
         e.stopPropagation();
         var t = e.target, k = t.getAttribute && t.getAttribute('data-mtab');
-        if (k) { try { localStorage.setItem('soz-mtab', k); } catch (x) {} draw(k); return; }
+        if (k) { try { localStorage.setItem('soz-mtab', k); } catch (x) {} popDraw(ov, k); return; }
         if (t === ov || (t.getAttribute && t.getAttribute('data-mclose'))) ov.className = 'ov';
       });
-    }
-    function draw(k) {
-      var tab = null, i;
-      for (i = 0; i < o.tabs.length; i++) if (o.tabs[i].k === k) tab = o.tabs[i];
-      if (!tab) tab = o.tabs[0];
-      var h = '<div class="mean"><button class="mx" data-mclose="1" aria-label="Close">×</button>' +
-        (o.sub ? '<div class="msub">' + esc(o.sub) + '</div>' : '') + '<div class="mhead">' + esc(o.head) + '</div>';
-      if (o.tabs.length > 1) {
-        h += '<div class="mtabs">';
-        for (i = 0; i < o.tabs.length; i++) h += '<button data-mtab="' + o.tabs[i].k + '" class="' + (o.tabs[i] === tab ? 'on' : '') + '">' + LNAME[o.tabs[i].k] + '</button>';
-        h += '</div>';
-      }
-      h += '<div class="mbody">';
-      for (i = 0; i < tab.rows.length; i++) {
-        var r = tab.rows[i]; if (!r.t) continue;
-        h += (r.l ? '<div class="mlbl">' + esc(r.l) + '</div>' : '') + '<p class="m-' + (r.c || 'txt') + '">' + esc(r.t) + '</p>';
-      }
-      ov.innerHTML = h + '</div></div>';
     }
     var want = null; try { want = localStorage.getItem('soz-mtab'); } catch (x) {}
     var has = function (k) { for (var j = 0; j < o.tabs.length; j++) if (o.tabs[j].k === k) return true; return false; };
     var dev = SOZ.dev();
-    draw(has(dev) ? dev : has(want) ? want : o.tabs[0].k);
+    popDraw(ov, has(dev) ? dev : has(want) ? want : o.tabs[0].k);
     ov.className = 'ov on';
   };
   // a word card from data/kg-words.json

@@ -34,6 +34,8 @@
   function rubTr(r) { var t = SOZ.trFor({ ru: r.ru, en: r.en, ky: r.ky }, [DATA.lang || 'ky']); return t && t !== r.name ? '<small class="tr">' + SOZ.esc(t) + '</small>' : ''; }
   // Real Talk phrase: English text with a meaning under it (topic and word cards have their own «q» / «ky»)
   function isPhrase(c) { return c.en && !c.q && !c.ky; }
+  // «Сөздөр» word: a Kyrgyz word without a question (English topic cards also carry «ky», but as a translation of «q»)
+  function isWord(c) { return c.ky && !c.q; }
 
   function chipsUI() {
     var b = document.querySelectorAll('.chip');
@@ -85,7 +87,7 @@
       var n = c.en.length; front.querySelector('.ph-q').style.fontSize = (n > 26 ? 1.25 : n > 18 ? 1.38 : 1.5) + 'em';
       return;
     }
-    if (c.ky) {                                       // a Kyrgyz word: the word, an example, «?» for the meaning
+    if (isWord(c)) {                                  // a Kyrgyz word: the word, an example, «?» for the meaning
       front.className = 'c front wd';
       front.style.setProperty('--rc', r.color);
       front.innerHTML = '<div class="ph-top"><i></i><span></span></div><button class="cq" aria-label="?">?</button>' +
@@ -128,7 +130,7 @@
 
   function next(e) {
     if (e && e.target && e.target.className === 'cq') {     // «?» on the card: translation, the card stays
-      if (shown) { var c = DATA.cards[hist[pos]]; if (c.ky) SOZ.wordPop(c, RUB[c.rubric].name); else SOZ.topicPop(c, DATA.lang); }
+      if (shown) { var c = DATA.cards[hist[pos]]; if (isWord(c)) SOZ.wordPop(c, RUB[c.rubric].name); else SOZ.topicPop(c, DATA.lang); }
       return;
     }
     if (busy) return;

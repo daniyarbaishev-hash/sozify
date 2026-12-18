@@ -197,3 +197,4 @@
 .cl-q{color:var(--mut);font-weight:400;font-style:italic}
 @media (min-width:460px){.cl-card{width:calc(33.33% - 10px)}}
 .cl-hid{text-align:center}.cl-hid p{font-size:17px;font-weight:600}.cl-hid .btn{margin-top:12px;height:46px;font-size:16px}
+.cl-pls{display:-webkit-box;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px}

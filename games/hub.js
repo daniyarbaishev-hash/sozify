@@ -12,9 +12,7 @@
       { key: 'time', label: 'time', vals: [60, 120, 180], def: 60, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } }
     ],
     contact: [],
-    clue: [
-      { key: 'teams', label: 'teams', vals: [2, 3, 4], def: 2, fmt: function (v) { return v; } }
-    ],
+    clue: [],
     soz: [],
     tod: [
       { key: 'level', label: 'level', vals: ['easy', 'mid', 'hard'], def: 'easy', fmt: function (v, T) { return T['lv_' + v]; } },

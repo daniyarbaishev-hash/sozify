@@ -157,3 +157,42 @@
 .sz-nm{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}
 .sz-s p{font-size:17px;line-height:1.4;font-weight:500}
 .sz-s p b{font-weight:700;color:#2E6BE6}
+
+/* «Где и чем?» (clue): paper cards like torn notebook sheets; tap = red ✕ in the top right corner */
+.cl-tabs{margin-top:0}
+.cl-chosen{display:-webkit-box;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:8px -3px 0}
+.cl-pool{display:-webkit-box;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:10px -3px 0}
+.cl-chip{display:inline-block;margin:3px;min-height:38px;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px Onest,sans-serif;cursor:pointer;text-align:left;line-height:1.3}
+.cl-chip i{font-style:normal;font-size:12px;color:var(--mut);margin-right:6px}
+.cl-chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.cl-chip.on i{color:var(--bg);opacity:.6}
+.cl-chip.empty{border-style:dashed;min-width:44px;opacity:.6}
+.cl-chip.sel{border-color:var(--ink);background:var(--soft);opacity:.45}
+.cl-chip.ans{background:#F2B705;border-color:#F2B705;color:#15213A}.cl-chip.ans i{color:#15213A}
+.cl-chip.own{padding:0;display:-webkit-inline-box;display:inline-flex;border-style:dashed}
+.cl-chip.own button{border:0;background:transparent;color:inherit;font:inherit;padding:7px 4px 7px 12px;cursor:pointer}
+.cl-chip.own .del{padding:7px 12px 7px 6px;color:var(--mut)}
+.cl-row{display:-webkit-box;display:flex;margin-top:6px}
+.cl-mini{border:0;background:transparent;color:var(--ink);font:600 15px Onest,sans-serif;padding:8px 10px 8px 2px;margin-right:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cl-own{display:-webkit-box;display:flex;margin-top:8px}.cl-own .inp{-webkit-box-flex:1;flex:1}
+.cl-own .btn{width:auto;margin:0 0 0 8px;padding:0 16px;height:48px;font-size:15px}
+.cl-secret{border-color:#F2B705}.cl-secret p{font-size:17px}
+.cl-sub{font-size:13px;color:var(--mut);margin:12px 2px 0}
+.cl-tm{display:inline-block;color:#fff;background:var(--tc);border-radius:10px;padding:3px 9px;font-size:13px;font-weight:700}
+.cl-tmb{cursor:pointer;text-align:left;background:transparent;color:var(--ink);font:inherit}
+.cl-tmb.on{background:var(--soft);border-width:3px}
+.cl-me{margin-top:14px;border-left:5px solid var(--tc);padding:6px 12px;font-size:16px}.cl-me b{color:var(--tc)}
+.cl-grid{display:-webkit-box;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+.cl-card{position:relative;width:calc(50% - 10px);margin:5px;min-height:92px;padding:26px 12px 12px;border:0;border-radius:6px;cursor:pointer;color:#15213A;text-align:center;font:inherit;
+  background:#fff repeating-linear-gradient(90deg,transparent 0,transparent 15px,#E3E8F0 15px,#E3E8F0 16px);box-shadow:0 3px 10px rgba(10,20,40,.13);-webkit-transition:opacity .15s;transition:opacity .15s}
+.cl-card i{position:absolute;top:7px;left:9px;font-style:normal;font-size:13px;font-weight:700;color:#7D8494}
+.cl-card b{display:block;font-size:17px;line-height:1.2;font-weight:600}
+.cl-card small{display:block;font-size:12px;color:#7D8494;margin-top:4px}
+.cl-card .cl-x{display:none;position:absolute;top:5px;right:6px;width:28px;height:28px;border-radius:50%;background:#E23B3F;color:#fff;font-size:15px;line-height:28px;font-weight:700}
+.cl-card.off{background-color:#F4F5F7;box-shadow:0 1px 4px rgba(10,20,40,.08)}.cl-card.off b,.cl-card.off small,.cl-card.off i{opacity:.38}.cl-card.off b{text-decoration:line-through}.cl-card.off .cl-x{display:block}
+.cl-card.pick{box-shadow:0 0 0 4px #F2B705,0 3px 10px rgba(10,20,40,.13);opacity:1}
+.cl-card.ans{box-shadow:0 0 0 4px #F2B705,0 3px 10px rgba(10,20,40,.13)}
+.cl-card.ans:after{content:'★';position:absolute;top:5px;right:9px;color:#E0A800;font-size:17px}
+.cl-dim .cl-card{cursor:default}
+.cl-gbox p{font-size:16px;line-height:1.5}.cl-gbox p+p{margin-top:6px}
+.cl-q{color:var(--mut);font-weight:400;font-style:italic}
+@media (min-width:460px){.cl-card{width:calc(33.33% - 10px)}}

@@ -12,6 +12,9 @@
       { key: 'time', label: 'time', vals: [60, 120, 180], def: 60, fmt: function (v, T) { return (v / 60) + ' ' + T.min; } }
     ],
     contact: [],
+    clue: [
+      { key: 'teams', label: 'teams', vals: [2, 3, 4], def: 2, fmt: function (v) { return v; } }
+    ],
     soz: [],
     tod: [
       { key: 'level', label: 'level', vals: ['easy', 'mid', 'hard'], def: 'easy', fmt: function (v, T) { return T['lv_' + v]; } },
@@ -40,6 +43,7 @@
     $('t-spy').textContent = T.spy; $('t-spy-sub').textContent = T.spySub;
     $('t-tod').textContent = T.tod; $('t-tod-sub').textContent = T.todSub;
     $('t-soz').textContent = T.soz; $('t-soz-sub').textContent = T.sozSub;
+    $('t-clue').textContent = T.clue; $('t-clue-sub').textContent = T.clueSub;
     $('t-name').textContent = T.yourName; $('create').textContent = T.create;
     $('t-orjoin').textContent = T.orJoin; $('joinBtn').textContent = T.join;
     $('t-langhint').textContent = T.langHint; $('t-joinhint').textContent = T.joinHint;

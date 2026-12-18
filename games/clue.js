@@ -192,7 +192,7 @@
   }
 
   function lobby() {
-    var T = R.T, h = '<div class="ttl">' + e(T.clue) + '</div>' + R.invite() + R.rulesLobbyBtn();
+    var T = R.T, h = head() + R.invite() + R.rulesLobbyBtn();
     if (isGm()) {
       loadDraft();
       h += '<div class="sub" style="margin-top:12px">' + e(T.clHostIs) + '</div>' + setupHtml() + playersHtml();
@@ -213,6 +213,11 @@
     R.setState('play', { g: g, gm: me(), p: draft.p, w: draft.w, salt: salt, h: hash(salt + ':' + draft.ap + ':' + draft.aw) });
   }
 
+  // the case header: «Дело · ABCD», the title, a thin police-tape line
+  function head() {
+    return '<div class="cl-head"><span>' + e(R.T.clCase) + ' · ' + e(R.code) + '</span><b>' + e(R.T.clue) + '</b></div><div class="cl-tape"></div>';
+  }
+
   // the answer hidden: for a phone lying on the table
   function hiddenBox(chosen) {
     var T = R.T;
@@ -227,10 +232,10 @@
     if (opts.ans) cls += ' ans';
     return '<button class="' + cls + '"' + (opts.attr ? ' ' + opts.attr : '') + '><i>' + (i + 1) + '</i><b>' + e(nm(c, it)) + '</b>' + tr(c, it) + '<span class="cl-x">✕</span></button>';
   }
-  function board(fn) {
+  function board(fn, left) {
     var T = R.T, h = '';
     ['p', 'w'].forEach(function (c) {
-      h += '<div class="lbl">' + e(c === 'p' ? T.clPlaces : T.clWeapons) + '</div><div class="cl-grid">';
+      h += '<div class="lbl cl-lbl">' + e(c === 'p' ? T.clPlaces : T.clWeapons) + (left ? '<span>' + left[c] + ' / ' + N + '</span>' : '') + '</div><div class="cl-grid">';
       for (var i = 0; i < N; i++) h += card(c, i, fn(c, i));
       h += '</div>';
     });
@@ -243,7 +248,7 @@
   }
 
   function teamScreen(k) {
-    var T = R.T, s = st(), gs = guesses(), mine = gs[k], m = myMarks(k), h = '';
+    var T = R.T, s = st(), gs = guesses(), mine = gs[k], m = myMarks(k), h = head();
     for (var t in gs) if (t !== k && !gs[t].ok) h += '<div class="sp-note sp-notspy">' + e(R.t('clTeamOut', { t: pname(t) })) + '</div>';
     if (mine && !mine.ok) {
       h += '<div class="big-msg" style="color:#E23B3F">' + e(T.clOut) + '</div>' +
@@ -262,14 +267,13 @@
     var lp = 0, lw = 0;
     for (var i = 0; i < N; i++) { if (!m['p' + i]) lp++; if (!m['w' + i]) lw++; }
     h += '<div class="sub" style="margin-top:10px">' + e(T.clTapHint) + '</div>';
-    h += board(function (c, i) { return { off: m[c + i], attr: 'data-cl-x="' + c + i + '"' }; });
-    h += '<div class="sub" style="text-align:center;margin-top:14px">' + e(R.t('clLeft', { p: lp, w: lw })) + '</div>';
+    h += board(function (c, i) { return { off: m[c + i], attr: 'data-cl-x="' + c + i + '"' }; }, { p: lp, w: lw });
     return h + '<button class="btn" id="cl-ready">' + e(T.clReady) + '</button>';
   }
 
   function hostScreen() {
-    var T = R.T, a = store(ansKey()), gs = guesses(), live = playerIds(), h = '';
-    h += '<div class="sub" style="margin-top:14px">' + e(T.clHostIs) + '</div>';
+    var T = R.T, a = store(ansKey()), gs = guesses(), live = playerIds(), h = head();
+    h += '<div class="sub">' + e(T.clHostIs) + '</div>';
     var hide = hidden();
     if (a && hide) h += hiddenBox(true);
     else if (a) h += '<div class="box cl-secret"><h3>' + e(T.clHostAns) + '</h3><p><b>' + e(nm('p', st().p[a.p])) + '</b> + <b>' + e(nm('w', st().w[a.w])) + '</b></p>' +
@@ -281,7 +285,8 @@
     var ids = live.slice(); for (var t in gs) if (ids.indexOf(t) < 0) ids.push(t);
     ids.forEach(function (k) {
       var stt = gs[k] ? (gs[k].ok ? T.clStWin : T.clStOut) : R.t('clStPlay', { n: crossed(marks(k)) });
-      h += '<div class="pl"><span class="nm">' + e(pname(k)) + '<small>· ' + e(stt) + '</small></span></div>';
+      h += '<div class="pl"><span class="nm">' + e(pname(k)) + '<small>· ' + e(stt) + '</small></span>' +
+        (gs[k] ? '' : '<button class="cl-right" data-cl-win="' + e(k) + '">' + e(T.clRight) + '</button>') + '</div>';
     });
     h += '</div>';
     h += board(function (c, i) { return { ans: a && !hide && a[c] === i }; });
@@ -290,19 +295,26 @@
   }
 
   function endScreen(win, rev) {
-    var T = R.T, s = st(), h = '';
-    h += win ? '<div class="big-msg" style="color:#1FA06A">' + e(R.t('clWin', { t: pname(win.t) })) + '</div>'
-      : '<div class="big-msg">' + e(T.clNobody) + '</div>';
-    var ans = win ? { p: win.p, w: win.w } : rev;
-    if (ans) h += '<div class="box cl-secret" style="text-align:center"><h3>' + e(T.clAnswer) + '</h3><p><b>' + e(nm('p', s.p[ans.p])) + '</b> + <b>' + e(nm('w', s.w[ans.w])) + '</b></p></div>' +
-      board(function (c, i) { return { ans: ans[c] === i }; });
-    if (isGm()) h += '<button class="btn" id="cl-new">' + e(T.clNew) + '</button>';
-    else h += '<div class="sub" style="text-align:center;margin-top:16px">' + e(T.waitNext) + '</div>';
+    var T = R.T, s = st(), h = head();
+    h += '<div class="cl-stamp' + (win ? '' : ' no') + '">' + e(win ? T.clSolved : T.clUnsolved) + '</div>';
+    h += win ? '<div class="big-msg cl-win">' + e(R.t('clWin', { t: pname(win.t) })) + '</div>'
+      : '<div class="sub" style="text-align:center">' + e(T.clNobody) + '</div>';
+    var ans = win && win.p != null ? { p: win.p, w: win.w } : rev;
+    if (ans) h += '<div class="box cl-secret" style="text-align:center"><h3>' + e(T.clAnswer) + '</h3><p><b>' + e(nm('p', s.p[ans.p])) + '</b> + <b>' + e(nm('w', s.w[ans.w])) + '</b></p></div>';
+    // who hosts next
+    if (isGm()) {
+      h += s.open ? '<div class="box" style="text-align:center"><p>' + e(T.clHandWait) + '</p></div><button class="btn alt" id="cl-again">' + e(T.clTakeBack) + '</button>'
+        : '<button class="btn" id="cl-again">' + e(T.clAgain) + '</button><button class="btn alt" id="cl-hand">' + e(T.clHand) + '</button>';
+    } else if (s.open) {
+      h += '<div class="box" style="text-align:center"><p>' + e(T.clWaitHost) + '</p></div><button class="btn" id="cl-become">' + e(T.clBecome) + '</button>';
+    } else h += '<div class="sub" style="text-align:center;margin-top:16px">' + e(T.waitNext) + '</div>';
+    if (ans) h += board(function (c, i) { return { ans: ans[c] === i }; });
     return h;
   }
 
   function play() {
     var T = R.T, s = st(), win = winner();
+    if (!win && s.winner) win = { t: s.winner, p: s.reveal ? s.reveal.p : null, w: s.reveal ? s.reveal.w : null };
     if (win || s.reveal) return endScreen(win, s.reveal);
     if (isGm()) return hostScreen();
     return teamScreen(me());
@@ -322,7 +334,7 @@
     var el = ev.target;
     while (el && el !== document && !(el.getAttribute && (el.getAttribute('data-cl-x') || el.getAttribute('data-cl-g') ||
       el.getAttribute('data-cl-tab') || el.getAttribute('data-cl-add') || el.getAttribute('data-cl-rm') || el.getAttribute('data-cl-ans') ||
-      el.getAttribute('data-cl-own') || el.getAttribute('data-cl-del')))) el = el.parentNode;
+      el.getAttribute('data-cl-own') || el.getAttribute('data-cl-del') || el.getAttribute('data-cl-win')))) el = el.parentNode;
     if (!el || el === document) return;
     var a;
     if ((a = el.getAttribute('data-cl-x'))) {           // cross out / bring back
@@ -339,6 +351,12 @@
       guess[c] = guess[c] === i ? null : i; redraw(); return;
     }
     if (!isGm()) return;
+    if ((a = el.getAttribute('data-cl-win'))) {           // the host heard a right answer out loud
+      if (!window.confirm(R.t('clWinAsk', { t: pname(a) }))) return;
+      var ws = JSON.parse(JSON.stringify(st())); ws.winner = a;
+      var wa = store(ansKey()); if (wa) ws.reveal = wa;
+      R.setState('end', ws); return;
+    }
     loadDraft();
     if ((a = el.getAttribute('data-cl-tab'))) { tab = a; redraw(); return; }
     if ((a = el.getAttribute('data-cl-add'))) { toggleDraft(tab, { i: +a }); return; }
@@ -378,11 +396,23 @@
         this.disabled = true;
         var s = JSON.parse(JSON.stringify(st())); s.reveal = a; R.setState('end', s);
       });
-      on('cl-new', function () {
+      function fresh(gmId) {
+        pend = {}; guess = null;
+        R.setState('lobby', { g: st().g || 0, gm: gmId });
+      }
+      on('cl-again', function () {                    // the same host, new cards
         this.disabled = true;
         loadDraft(); draft.ap = null; draft.aw = null; saveDraft();
-        pend = {}; guess = null;
-        R.setState('lobby', { g: st().g || 0, gm: me() });
+        fresh(me());
+      });
+      on('cl-hand', function () {                     // let the others take the host role
+        this.disabled = true;
+        var hs = JSON.parse(JSON.stringify(st())); hs.open = true;
+        R.setState(R.data.room.status, hs);
+      });
+      on('cl-become', function () {                   // the first tap wins: the room version stops a second one
+        this.disabled = true;
+        fresh(me());
       });
     },
     // host: players who join during the game are marked «waiting»; here they play at once

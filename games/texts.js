@@ -469,7 +469,7 @@ window.THIEF = {
   var add = {
     ky: {
       clue: 'Кайда жана эмне менен?', clueSub: 'Алып баруучу жерди жана куралды жашырат. Суроо берип, ашыкчасын сызып салыңыз',
-      clRules: ['Алып баруучу 6 жер жана 6 курал тандайт (өзүнүкүн да кошсо болот) жана жашыруун бир жерди, бир куралды ойлойт.', 'Каалаган адам кошулат, ар ким өзү үчүн ойнойт. Баары бирдей 12 карточканы көрөт.', 'Кезеги менен алып баруучуга «ооба» же «жок» деп жооп берүүгө боло турган суроо бергиле. Клубдун тилинде сүйлөйбүз!', 'Карточканы сызып салуу үчүн басыңыз. Белгилериңизди сиз гана көрөсүз.', 'Даяр болсоңуз, «Жооп берүүгө даярмын» басып, жерди жана куралды тандаңыз. Туура болсо, жеңесиз. Ката болсо, оюндан чыгасыз, калгандар улантат.'],
+      clRules: ['Алып баруучу 6 жер жана 6 курал тандайт (өзүнүкүн да кошсо болот) жана жашыруун бир жерди, бир куралды ойлойт.', 'Каалаган адам кошулат, ар ким өзү үчүн ойнойт. Баары бирдей 12 карточканы көрөт.', 'Кезеги менен алып баруучуга «ооба» же «жок» деп жооп берүүгө боло турган суроо бергиле. Клубдун тилинде сүйлөйбүз!', 'Карточканы сызып салуу үчүн басыңыз. Белгилериңизди сиз гана көрөсүз.', 'Даяр болсоңуз, «Жооп берүүгө даярмын» басып, жерди жана куралды тандаңыз. Туура болсо, жеңесиз. Ката болсо, оюндан чыгасыз, калгандар улантат.', 'Оозеки да жооп берсе болот: жооп туура болсо, алып баруучу оюнчунун жанындагы «✓ Тапты» баскычын басат.', 'Оюндан кийин алып баруучу ролун башкага бере алат: «Алып баруучу болуу» баскычын биринчи баскан адам кийинкисин ойлойт.'],
       clPlaces: 'Жерлер', clWeapons: 'Куралдар', clPlace: 'Жер', clWeapon: 'Курал',
       clStep1: 'Ар биринен 6 карточка тандаңыз', clChosen: '{n} / {m}', clRandom: 'Кокустан', clClear: 'Тазалоо',
       clOwnP: 'Өз жериңиз…', clOwnW: 'Өз куралыңыз…', clAdd: 'Кошуу', clFull: '6 тандалды. Адегенде бирин алып салыңыз',
@@ -487,11 +487,11 @@ window.THIEF = {
       clHostAns: 'Жашыруун жооп (сиз гана көрөсүз)', clHostLost: 'Жооп оюн башталган телефондо калды',
       clHostIs: 'Сиз алып баруучусуз: суроолорго «ооба» же «жок» деп жооп бериңиз.',
       clStPlay: 'ойноп жатат · сызылды: {n} / 12', clStOut: 'оюндан чыкты', clStWin: 'жеңди', clStEmpty: 'эч ким жок',
-      clHide: '🔒 Жоопту жашыруу', clShow: 'Жоопту көрсөтүү', clHidden: 'Жооп жашырылган', clNotChosen: 'жооп тандала элек', clReveal: 'Жоопту көрсөтүп, бүтүрүү', clAllOut: 'Баары оюндан чыкты. Жоопту көрсөтүңүз.', clNew: 'Жаңы оюн'
+      clHide: '🔒 Жоопту жашыруу', clShow: 'Жоопту көрсөтүү', clHidden: 'Жооп жашырылган', clNotChosen: 'жооп тандала элек', clCase: 'Иш', clSolved: 'Иш ачылды', clUnsolved: 'Иш ачылган жок', clRight: '✓ Тапты', clWinAsk: '{t} жеңди деп эсептейлиби?', clHand: 'Алып баруучулукту башкага берүү', clAgain: 'Жаңы оюн: мен кайра алып баруучумун', clBecome: 'Алып баруучу болуу', clWaitHost: 'Кийинки оюнду ким алып барат? Биринчи баскан адам ойлойт.', clHandWait: 'Ким алып баруучу болорун күтүп жатабыз…', clTakeBack: 'Алып баруучу бойдон калуу', clReveal: 'Жоопту көрсөтүп, бүтүрүү', clAllOut: 'Баары оюндан чыкты. Жоопту көрсөтүңүз.', clNew: 'Жаңы оюн'
     },
     ru: {
       clue: 'Где и чем?', clueSub: 'Ведущий прячет место и оружие. Задавайте вопросы и вычёркивайте лишнее',
-      clRules: ['Ведущий выбирает 6 мест и 6 видов оружия (можно добавить своё) и тайно загадывает одно место и одно оружие.', 'Подключается кто хочет, каждый играет сам за себя. Все видят одни и те же 12 карточек.', 'По очереди задавайте ведущему вопросы, на которые можно ответить «да» или «нет». Говорим на языке клуба!', 'Нажмите на карточку, чтобы вычеркнуть её. Ваши отметки видите только вы.', 'Готовы? Нажмите «Готов ответить» и выберите место и оружие. Верно: вы победили. Ошибка: вы выбываете, остальные играют дальше.'],
+      clRules: ['Ведущий выбирает 6 мест и 6 видов оружия (можно добавить своё) и тайно загадывает одно место и одно оружие.', 'Подключается кто хочет, каждый играет сам за себя. Все видят одни и те же 12 карточек.', 'По очереди задавайте ведущему вопросы, на которые можно ответить «да» или «нет». Говорим на языке клуба!', 'Нажмите на карточку, чтобы вычеркнуть её. Ваши отметки видите только вы.', 'Готовы? Нажмите «Готов ответить» и выберите место и оружие. Верно: вы победили. Ошибка: вы выбываете, остальные играют дальше.', 'Можно отвечать и вслух: если ответ верный, ведущий нажимает «✓ Угадал» у игрока.', 'После игры ведущий может передать роль: кто первый нажмёт «Стать ведущим», тот загадывает дальше.'],
       clPlaces: 'Места', clWeapons: 'Оружие', clPlace: 'Место', clWeapon: 'Оружие',
       clStep1: 'Выберите по 6 карточек', clChosen: '{n} из {m}', clRandom: 'Случайно', clClear: 'Очистить',
       clOwnP: 'Своё место…', clOwnW: 'Своё оружие…', clAdd: 'Добавить', clFull: 'Уже выбрано 6. Сначала уберите одну',
@@ -509,11 +509,11 @@ window.THIEF = {
       clHostAns: 'Тайный ответ (видите только вы)', clHostLost: 'Ответ остался на телефоне, где начали игру',
       clHostIs: 'Вы ведущий: отвечайте на вопросы «да» или «нет».',
       clStPlay: 'играет · вычеркнуто {n} из 12', clStOut: 'вне игры', clStWin: 'победитель', clStEmpty: 'пока никого',
-      clHide: '🔒 Скрыть ответ', clShow: 'Показать ответ', clHidden: 'Ответ скрыт', clNotChosen: 'ответ ещё не выбран', clReveal: 'Показать ответ и закончить', clAllOut: 'Все выбыли. Покажите ответ.', clNew: 'Новая игра'
+      clHide: '🔒 Скрыть ответ', clShow: 'Показать ответ', clHidden: 'Ответ скрыт', clNotChosen: 'ответ ещё не выбран', clCase: 'Дело', clSolved: 'Дело раскрыто', clUnsolved: 'Дело не раскрыто', clRight: '✓ Угадал', clWinAsk: 'Засчитать победу: {t}?', clHand: 'Передать ведущего другому', clAgain: 'Новая игра: я снова ведущий', clBecome: 'Стать ведущим', clWaitHost: 'Кто ведёт следующую игру? Кто первый нажмёт, тот и загадывает.', clHandWait: 'Ждём, кто станет ведущим…', clTakeBack: 'Остаться ведущим', clReveal: 'Показать ответ и закончить', clAllOut: 'Все выбыли. Покажите ответ.', clNew: 'Новая игра'
     },
     en: {
       clue: 'Where & with what?', clueSub: 'The host hides a place and a weapon. Ask questions and cross out the rest',
-      clRules: ['The host picks 6 places and 6 weapons (you can add your own) and secretly chooses one place and one weapon.', 'Anyone can join; everyone plays for themselves. Everyone sees the same 12 cards.', 'Take turns asking the host yes-or-no questions. Speak the club’s language!', 'Tap a card to cross it out. Only you see your marks.', 'Ready? Tap “Ready to answer” and pick a place and a weapon. Right: you win. Wrong: you are out, the others keep playing.'],
+      clRules: ['The host picks 6 places and 6 weapons (you can add your own) and secretly chooses one place and one weapon.', 'Anyone can join; everyone plays for themselves. Everyone sees the same 12 cards.', 'Take turns asking the host yes-or-no questions. Speak the club’s language!', 'Tap a card to cross it out. Only you see your marks.', 'Ready? Tap “Ready to answer” and pick a place and a weapon. Right: you win. Wrong: you are out, the others keep playing.', 'You can also answer out loud: if it is right, the host taps “✓ Got it” next to the player.', 'After the game the host can pass the role on: the first to tap “Become the host” picks the next cards.'],
       clPlaces: 'Places', clWeapons: 'Weapons', clPlace: 'Place', clWeapon: 'Weapon',
       clStep1: 'Pick 6 cards of each', clChosen: '{n} of {m}', clRandom: 'Random', clClear: 'Clear',
       clOwnP: 'Your own place…', clOwnW: 'Your own weapon…', clAdd: 'Add', clFull: '6 already chosen. Remove one first',
@@ -531,7 +531,7 @@ window.THIEF = {
       clHostAns: 'Secret answer (only you see it)', clHostLost: 'The answer stayed on the phone that started the game',
       clHostIs: 'You are the host: answer questions with “yes” or “no”.',
       clStPlay: 'playing · crossed out {n} of 12', clStOut: 'out', clStWin: 'winner', clStEmpty: 'nobody yet',
-      clHide: '🔒 Hide the answer', clShow: 'Show the answer', clHidden: 'Answer hidden', clNotChosen: 'no answer chosen yet', clReveal: 'Show the answer and finish', clAllOut: 'Everyone is out. Show the answer.', clNew: 'New game'
+      clHide: '🔒 Hide the answer', clShow: 'Show the answer', clHidden: 'Answer hidden', clNotChosen: 'no answer chosen yet', clCase: 'Case', clSolved: 'Case closed', clUnsolved: 'Case unsolved', clRight: '✓ Got it', clWinAsk: 'Count it as a win for {t}?', clHand: 'Let someone else host', clAgain: 'New game: I host again', clBecome: 'Become the host', clWaitHost: 'Who hosts the next game? The first to tap picks the cards.', clHandWait: 'Waiting for someone to become the host…', clTakeBack: 'Keep hosting', clReveal: 'Show the answer and finish', clAllOut: 'Everyone is out. Show the answer.', clNew: 'New game'
     }
   };
   for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];

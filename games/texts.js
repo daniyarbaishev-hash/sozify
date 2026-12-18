@@ -487,7 +487,7 @@ window.THIEF = {
       clHostAns: 'Жашыруун жооп (сиз гана көрөсүз)', clHostLost: 'Жооп оюн башталган телефондо калды',
       clHostIs: 'Сиз алып баруучусуз: суроолорго «ооба» же «жок» деп жооп бериңиз.',
       clStPlay: 'ойноп жатат · сызылды: {n} / 12', clStOut: 'оюндан чыкты', clStWin: 'жеңди', clStEmpty: 'эч ким жок',
-      clReveal: 'Жоопту көрсөтүп, бүтүрүү', clAllOut: 'Бардык командалар чыкты. Жоопту көрсөтүңүз.', clNew: 'Жаңы оюн'
+      clHide: '🔒 Жоопту жашыруу', clShow: 'Жоопту көрсөтүү', clHidden: 'Жооп жашырылган', clNotChosen: 'жооп тандала элек', clReveal: 'Жоопту көрсөтүп, бүтүрүү', clAllOut: 'Бардык командалар чыкты. Жоопту көрсөтүңүз.', clNew: 'Жаңы оюн'
     },
     ru: {
       clue: 'Где и чем?', clueSub: 'Ведущий прячет место и оружие. Задавайте вопросы и вычёркивайте лишнее',
@@ -509,7 +509,7 @@ window.THIEF = {
       clHostAns: 'Тайный ответ (видите только вы)', clHostLost: 'Ответ остался на телефоне, где начали игру',
       clHostIs: 'Вы ведущий: отвечайте на вопросы «да» или «нет».',
       clStPlay: 'играет · вычеркнуто {n} из 12', clStOut: 'выбыла', clStWin: 'победила', clStEmpty: 'пока никого',
-      clReveal: 'Показать ответ и закончить', clAllOut: 'Все команды выбыли. Покажите ответ.', clNew: 'Новая игра'
+      clHide: '🔒 Скрыть ответ', clShow: 'Показать ответ', clHidden: 'Ответ скрыт', clNotChosen: 'ответ ещё не выбран', clReveal: 'Показать ответ и закончить', clAllOut: 'Все команды выбыли. Покажите ответ.', clNew: 'Новая игра'
     },
     en: {
       clue: 'Where & with what?', clueSub: 'The host hides a place and a weapon. Ask questions and cross out the rest',
@@ -531,7 +531,7 @@ window.THIEF = {
       clHostAns: 'Secret answer (only you see it)', clHostLost: 'The answer stayed on the phone that started the game',
       clHostIs: 'You are the host: answer questions with “yes” or “no”.',
       clStPlay: 'playing · crossed out {n} of 12', clStOut: 'out', clStWin: 'won', clStEmpty: 'nobody yet',
-      clReveal: 'Show the answer and finish', clAllOut: 'All teams are out. Show the answer.', clNew: 'New game'
+      clHide: '🔒 Hide the answer', clShow: 'Show the answer', clHidden: 'Answer hidden', clNotChosen: 'no answer chosen yet', clReveal: 'Show the answer and finish', clAllOut: 'All teams are out. Show the answer.', clNew: 'New game'
     }
   };
   for (var l in add) for (var k in add[l]) TXT[l][k] = add[l][k];

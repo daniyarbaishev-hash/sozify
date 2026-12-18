@@ -10,7 +10,7 @@
   }
   var DEV = devLang();
   var R = window.ROOM = { code: code, data: null, me: null, T: TXT[DEV], lang: DEV, games: {} };
-  var lastJson = '', busy = false, pending = false;
+  var lastJson = '', busy = false, busyAt = 0, pending = false;
 
   R.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -71,8 +71,9 @@
   }
 
   function refresh() {
-    if (busy) { pending = true; return Promise.resolve(); }
-    busy = true;
+    // a request cut off by a locked phone may never answer: after 8 s stop waiting for it
+    if (busy && Date.now() - busyAt < 8000) { pending = true; return Promise.resolve(); }
+    busy = true; busyAt = Date.now();
     return NET.load(code).then(function (d) {
       busy = false;
       if (!d.room) { noRoom(); return; }
@@ -128,6 +129,12 @@
       setInterval(refresh, 4000);                       // backup if live updates drop
       setInterval(function () { R.call('heartbeat').catch(function () {}); }, 8000);
       setInterval(tick, 250);
+      // back from a locked screen: say «I'm here» and catch up right away
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        busy = false; R._force = 1;
+        NET.sync().then(function () { R.call('heartbeat').then(refresh).catch(refresh); });
+      });
     });
   }
 

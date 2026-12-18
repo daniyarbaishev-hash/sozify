@@ -15,6 +15,16 @@
   function set() { return R.data.room.settings || {}; }
   function me() { return R.me.player; }
   function act() { return R.data.players.filter(function (p) { return p.active; }); }
+  // the game master: who started the game; before that, whoever opened the room (the first to join).
+  // Not the room host: the server hands the host to someone else while the host's phone is locked.
+  function gm() {
+    var id = st().gm, p = id && R.player(id);
+    if (p && p.active) return id;
+    var first = act().filter(function (q) { return !q.bot; })[0];
+    return first ? first.id : R.data.room.host;
+  }
+  function isGm() { return gm() === me(); }
+  function hidden() { return !!store('soz-clue-hide'); }
   function nTeams() { var n = +set().teams; return n >= 2 && n <= 4 ? n : 2; }
   function teamName(k) { return R.T.teamNames[k] || (R.T.team + ' ' + (k + 1)); }
   function teamTag(k) { return '<span class="cl-tm" style="--tc:' + TC[k] + '">' + e(teamName(k)) + '</span>'; }
@@ -44,7 +54,7 @@
     if (t == null && st().auto && st().auto[id] != null) t = st().auto[id];
     return t != null && t < nTeams() ? t : null;
   }
-  function members(k) { return act().filter(function (p) { return p.id !== R.data.room.host && teamOf(p.id) === k; }); }
+  function members(k) { return act().filter(function (p) { return p.id !== gm() && teamOf(p.id) === k; }); }
   function guesses() {
     var g = st().g, out = {};
     R.data.events.forEach(function (ev) {
@@ -165,7 +175,9 @@
 
     // the secret answer
     if (draft.p.length === N && draft.w.length === N) {
-      h += '<div class="lbl">2 · ' + e(T.clStep2) + '</div><div class="box cl-secret"><p class="hint" style="margin-top:0">' + e(T.clStep2Hint) + '</p>';
+      h += '<div class="lbl">2 · ' + e(T.clStep2) + '</div>';
+      if (hidden()) return h + hiddenBox(draft.ap != null && draft.aw != null);
+      h += '<div class="box cl-secret"><p class="hint" style="margin-top:0">' + e(T.clStep2Hint) + '</p>';
       ['p', 'w'].forEach(function (cc) {
         var ak = cc === 'p' ? 'ap' : 'aw';
         h += '<div class="cl-sub">' + e(cc === 'p' ? T.clPlace : T.clWeapon) + '</div><div class="cl-pool">';
@@ -174,7 +186,8 @@
         });
         h += '</div>';
       });
-      h += '<button class="cl-mini" id="cl-randans">⟳ ' + e(T.clRandAns) + '</button></div>';
+      h += '<button class="cl-mini" id="cl-randans">⟳ ' + e(T.clRandAns) + '</button>' +
+        (draft.ap != null && draft.aw != null ? '<button class="cl-mini" id="cl-hide">' + e(T.clHide) + '</button>' : '') + '</div>';
     }
     return h;
   }
@@ -187,18 +200,18 @@
         '<small>' + e(ms.length ? ms.map(function (p) { return p.name; }).join(', ') : T.clStEmpty) + '</small>' + (canPick ? '</button>' : '</div>');
     }
     h += '</div>';
-    var none = act().filter(function (p) { return p.id !== R.data.room.host && teamOf(p.id) == null; });
+    var none = act().filter(function (p) { return p.id !== gm() && teamOf(p.id) == null; });
     if (none.length) h += '<div class="sub" style="margin-top:8px">' + e(T.clNoTeam) + ': ' + e(none.map(function (p) { return p.name; }).join(', ')) + '<br><small>' + e(T.clAutoTeam) + '</small></div>';
     return h;
   }
 
   function lobby() {
     var T = R.T, h = '<div class="ttl">' + e(T.clue) + '</div>' + R.invite() + R.rulesLobbyBtn();
-    if (R.isHost()) {
+    if (isGm()) {
       loadDraft();
       h += '<div class="sub" style="margin-top:12px">' + e(T.clHostIs) + '</div>' + setupHtml() + teamsHtml(false);
       var ready = draft.p.length === N && draft.w.length === N && draft.ap != null && draft.aw != null;
-      var players = act().filter(function (p) { return p.id !== R.data.room.host; }).length;
+      var players = act().filter(function (p) { return p.id !== gm(); }).length;
       h += '<button class="btn" id="cl-start"' + (ready && players ? '' : ' disabled') + '>' + e(T.start) + '</button>';
       if (!ready) h += '<div class="sub" style="text-align:center;margin-top:8px">' + e(T.clNeed) + '</div>';
       else if (!players) h += '<div class="sub" style="text-align:center;margin-top:8px">' + e(R.t('needPlayers', { n: 1 })) + '</div>';
@@ -215,12 +228,18 @@
     var auto = {}, size = [];
     for (var k = 0; k < nTeams(); k++) size.push(members(k).length);
     act().forEach(function (p) {
-      if (p.id === R.data.room.host || teamOf(p.id) != null) return;
+      if (p.id === gm() || teamOf(p.id) != null) return;
       var best = 0; for (var j = 1; j < size.length; j++) if (size[j] < size[best]) best = j;
       auto[p.id] = best; size[best]++;
     });
     store('soz-clue-a-' + R.code + '-' + g, { p: draft.ap, w: draft.aw });
-    R.setState('play', { g: g, p: draft.p, w: draft.w, salt: salt, h: hash(salt + ':' + draft.ap + ':' + draft.aw), auto: auto });
+    R.setState('play', { g: g, gm: me(), p: draft.p, w: draft.w, salt: salt, h: hash(salt + ':' + draft.ap + ':' + draft.aw), auto: auto });
+  }
+
+  // the answer hidden: for a phone lying on the table
+  function hiddenBox(chosen) {
+    var T = R.T;
+    return '<div class="box cl-hid"><p>🔒 ' + e(T.clHidden) + (chosen ? '' : ' · ' + e(T.clNotChosen)) + '</p><button class="btn alt" id="cl-show">' + e(T.clShow) + '</button></div>';
   }
 
   // ---------- the game ----------
@@ -275,7 +294,10 @@
   function hostScreen() {
     var T = R.T, a = store(ansKey()), gs = guesses(), live = liveTeams(), h = '';
     h += '<div class="sub" style="margin-top:14px">' + e(T.clHostIs) + '</div>';
-    if (a) h += '<div class="box cl-secret"><h3>' + e(T.clHostAns) + '</h3><p><b>' + e(nm('p', st().p[a.p])) + '</b> + <b>' + e(nm('w', st().w[a.w])) + '</b></p></div>';
+    var hide = hidden();
+    if (a && hide) h += hiddenBox(true);
+    else if (a) h += '<div class="box cl-secret"><h3>' + e(T.clHostAns) + '</h3><p><b>' + e(nm('p', st().p[a.p])) + '</b> + <b>' + e(nm('w', st().w[a.w])) + '</b></p>' +
+      '<button class="cl-mini" id="cl-hide">' + e(T.clHide) + '</button></div>';
     else h += '<div class="box"><p class="hint" style="margin-top:0">' + e(T.clHostLost) + '</p></div>';
     var allOut = live.length && live.every(function (k) { return gs[k] && !gs[k].ok; });
     if (allOut) h += '<div class="sp-note sp-notspy">' + e(T.clAllOut) + '</div>';
@@ -286,7 +308,7 @@
       h += '<div class="pl">' + teamTag(k) + '<span class="nm" style="margin-left:8px">' + e(ms.map(function (p) { return p.name; }).join(', ')) + '<small>· ' + e(stt) + '</small></span></div>';
     }
     h += '</div>';
-    h += board(function (c, i) { return { ans: a && a[c] === i }; });
+    h += board(function (c, i) { return { ans: a && !hide && a[c] === i }; });
     if (a) h += '<button class="btn' + (allOut ? '' : ' alt') + '" id="cl-reveal">' + e(T.clReveal) + '</button>';
     return h + R.playerList();
   }
@@ -298,7 +320,7 @@
     var ans = win ? { p: win.p, w: win.w } : rev;
     if (ans) h += '<div class="box cl-secret" style="text-align:center"><h3>' + e(T.clAnswer) + '</h3><p><b>' + e(nm('p', s.p[ans.p])) + '</b> + <b>' + e(nm('w', s.w[ans.w])) + '</b></p></div>' +
       board(function (c, i) { return { ans: ans[c] === i }; });
-    if (R.isHost()) h += '<button class="btn" id="cl-new">' + e(T.clNew) + '</button>';
+    if (isGm()) h += '<button class="btn" id="cl-new">' + e(T.clNew) + '</button>';
     else h += '<div class="sub" style="text-align:center;margin-top:16px">' + e(T.waitNext) + '</div>';
     return h;
   }
@@ -306,7 +328,7 @@
   function play() {
     var T = R.T, s = st(), win = winner();
     if (win || s.reveal) return endScreen(win, s.reveal);
-    if (R.isHost()) return hostScreen();
+    if (isGm()) return hostScreen();
     var k = teamOf(me());
     if (k == null) return '<div class="ttl">' + e(T.clue) + '</div><div class="lbl">' + e(T.clPickTeam) + '</div>' + teamsHtml(true);
     return teamScreen(k);
@@ -346,7 +368,7 @@
       if (teamOf(me()) !== +a) { el.disabled = true; R.event('pick', { t: +a }); }
       return;
     }
-    if (!R.isHost()) return;
+    if (!isGm()) return;
     loadDraft();
     if ((a = el.getAttribute('data-cl-tab'))) { tab = a; redraw(); return; }
     if ((a = el.getAttribute('data-cl-add'))) { toggleDraft(tab, { i: +a }); return; }
@@ -376,6 +398,8 @@
         inp.oninput = function () { ownText[tab] = this.value; };
         inp.onkeydown = function (ev) { if (ev.keyCode === 13) { ev.preventDefault(); addOwn(tab); } };
       }
+      on('cl-hide', function () { store('soz-clue-hide', 1); redraw(); });
+      on('cl-show', function () { try { localStorage.removeItem('soz-clue-hide'); } catch (x) {} redraw(); });
       on('cl-ready', function () { guess = { p: null, w: null }; redraw(); window.scrollTo(0, 0); });
       on('cl-gno', function () { guess = null; redraw(); });
       on('cl-gok', function () { this.disabled = true; sendGuess(); });
@@ -388,7 +412,7 @@
         this.disabled = true;
         loadDraft(); draft.ap = null; draft.aw = null; saveDraft();
         pend = {}; guess = null;
-        R.setState('lobby', { g: st().g || 0 });
+        R.setState('lobby', { g: st().g || 0, gm: me() });
       });
     },
     // host: players who join during the game are marked «waiting»; here they can pick a team and play at once
